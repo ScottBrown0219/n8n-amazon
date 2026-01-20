@@ -1,0 +1,1124 @@
+{
+  "name": "products web scraping",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## N8N Automation -Amazon Products web scraping\n\n\n\n",
+        "height": 220,
+        "width": 380,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "823f1794-22f7-49f8-9df4-395fc14587c8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1240,
+        120
+      ],
+      "id": "04f6aed5-31cc-4f14-84e4-e6d36bc45bec",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me1",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        240
+      ],
+      "id": "f03ff8c1-6c74-4f27-a8db-2d340c367afd",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "https://api.amazon.com/auth/o2/token",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "name": "refresh_token",
+              "value": "={{$env.SPAPI_REFRESH_TOKEN}}"
+            },
+            {
+              "name": "client_id",
+              "value": "={{$env.SPAPI_CLIENT_ID}}"
+            },
+            {
+              "name": "client_secret",
+              "value": "={{$env.SPAPI_CLIENT_SECRET}}"
+            }
+          ]
+        },
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded;charset=UTF-8"
+            }
+          ]
+        }
+      },
+      "name": "Get LWA Access Token1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        380,
+        320
+      ],
+      "id": "9105477a-9206-4e8c-88ca-264761f5c995"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8950e866-7a95-4f07-bf31-5dbdc5f0c126",
+              "name": "accessToken",
+              "value": "={{$json[\"access_token\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        100
+      ],
+      "id": "a833d913-221c-40e0-b7ec-60267d7daa2d",
+      "name": "Store Access Token1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\nconst yesterday = new Date(now.getTime() - 24*60*60*1000);\nreturn [{\n  dataStartTime: yesterday.toISOString(),\n  dataEndTime:   now.toISOString(),\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ],
+      "id": "49d8d452-3806-4830-9d7e-c7cb50f426ae",
+      "name": "Calculate Report Window1"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.amazon.com/dp/{{ $('Wait').item.json.ASIN }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "en-US,en;q=0.9"
+            },
+            {
+              "name": "Accept-Encoding",
+              "value": "gzip, deflate, br"
+            },
+            {
+              "name": "Upgrade-Insecure-Requests",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        320
+      ],
+      "id": "fa38eaec-cfa8-4ebc-a19c-e516dba911c7",
+      "name": "Scraping",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b16009b4-2a23-499b-a9cd-65ee427319f4",
+              "name": "asin",
+              "value": "={{ $('competitor1').item.json.ASIN }}",
+              "type": "string"
+            },
+            {
+              "id": "e9e8c437-66dc-43d3-ae5f-1428d6a57615",
+              "name": "product_name",
+              "value": "={{ $('competitor1').item.json['Product Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "85227fa3-c7a3-4cc1-a00e-5fb3b80cb8a9",
+              "name": "competitor",
+              "value": "={{ $('competitor1').item.json.Competitor }}",
+              "type": "string"
+            },
+            {
+              "id": "2ff008db-c4ef-4f1a-aab5-d7edbf2c1a65",
+              "name": "price",
+              "value": "={{ $json.price || \"0\" }}",
+              "type": "string"
+            },
+            {
+              "id": "250f7c59-2b02-4575-b8a6-ac28f6780b79",
+              "name": "coupon",
+              "value": "={{ $('HTTP Request').item.json.coupon_text || \"None\" }}",
+              "type": "string"
+            },
+            {
+              "id": "017ecc99-146e-499d-8cd7-3fa085f8ff88",
+              "name": "badge",
+              "value": "={{ $json.badge || \"default\" }}",
+              "type": "string"
+            },
+            {
+              "id": "2f015500-6b6c-419e-ab5d-71f23d60db9a",
+              "name": "created_at",
+              "value": "={{ $json.timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "4f84a138-4abe-4433-82e0-ef0616a4ea8f",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "6f1b695d-c1bb-456c-9e4d-028886190d3d",
+              "name": "stock",
+              "value": "={{ $json.stock }}",
+              "type": "string"
+            },
+            {
+              "id": "de12e045-3a53-4545-96a3-33bff04841f0",
+              "name": "ratings_stars",
+              "value": "={{ $json.rating }}",
+              "type": "string"
+            },
+            {
+              "id": "e1ea4ee2-1dba-4fe9-82ed-60e803d4e6f1",
+              "name": "shipping_date",
+              "value": "={{ $json.shipping }}",
+              "type": "string"
+            },
+            {
+              "id": "62565eae-ff56-4701-8161-60ed5d5d5f9b",
+              "name": "brand_seller",
+              "value": "={{ $json.brand }}",
+              "type": "string"
+            },
+            {
+              "id": "fe0ce00a-86c6-433e-9094-c76f8b3fc653",
+              "name": "best_seller_rank",
+              "value": "={{ $('HTTP Request').item.json.product_information['Best Sellers Rank'] || \"none\" }}",
+              "type": "string"
+            },
+            {
+              "id": "a0764be6-4348-4193-98c5-ad47194525f2",
+              "name": "country_origin",
+              "value": "={{ $('HTTP Request').item.json.product_information['Country of Origin'] || \"none\" }}",
+              "type": "string"
+            },
+            {
+              "id": "cf9d9b0b-b094-4ef2-bb9e-f97313092fe7",
+              "name": "product_dimensions",
+              "value": "={{ $('HTTP Request').item.json.product_information['Product Dimensions'] || \"none\"}}",
+              "type": "string"
+            },
+            {
+              "id": "53b3e728-ba69-491e-b9d0-14fe8a69f002",
+              "name": "item_model_num",
+              "value": "={{ $('HTTP Request').item.json.product_information['Item model number'] ||\"none\" }}",
+              "type": "string"
+            },
+            {
+              "id": "cf2928a9-3815-4b8d-aef0-366546c9203d",
+              "name": "product_category",
+              "value": "={{ $('HTTP Request').item.json.product_category || \"none\" }}",
+              "type": "string"
+            },
+            {
+              "id": "41ae4d17-e0e3-4ac6-b6cd-294c0193f035",
+              "name": "category_id",
+              "value": "={{ $('HTTP Request').item.json.category_id || \"none\"}}",
+              "type": "string"
+            },
+            {
+              "id": "746ff52c-bc08-4521-b17d-416f93b18cf1",
+              "name": "total_reviews",
+              "value": "={{ $('HTTP Request').item.json.total_reviews  || \"none\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2420,
+        320
+      ],
+      "id": "c78f71a1-fa72-4332-99f1-51971b00ef3f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst cheerio = require('cheerio');\n\n// Load the HTML from input\n\n// 🛡️ Defensive check\nif (!$json.data || typeof $json.data !== 'string') {\n  console.log('DEBUG: Invalid $json.data:', $json.data);\n  throw new Error('❌ $json.data is missing or not a string');\n}\nconst html = $json.data;\nconst $ = cheerio.load(html);\n\n// Extract ASIN if passed in input\n\n// ----- Title -----\nlet title = $('#productTitle').text().trim()\n  || $('h1.a-size-large').text().trim()\n  || 'No title found';\n\n// ----- Price -----\nlet price = $('#priceblock_dealprice').text().trim()\n  || $('#priceblock_ourprice').text().trim()\n  || $('span.a-price .a-offscreen').first().text().trim()\n  || 'Unavailable';\n\n// ----- Coupon -----\nlet coupon = $('.a-color-success.couponLabelText').text().trim()\n  || $('span.couponLabelText.a-color-success').text()\n  || $('span[id^=\"couponTextptch\"]').text().trim()\n  || $('span:contains(\"Coupon\")').parent().text().trim()\n  ||  $('.couponLabelText').text().trim()\n  || $('[id^=\"couponText\"]').text().trim()\n  || $('span:contains(\"Coupon\")').text().trim()\n  || 'None';\n\n// ----- Best Seller / Badge -----\nlet badge = $('.badge-link').text().replace(/\\s+/g, ' ').trim()\n  || $('span[id*=\"best-seller\"]').text().replace(/\\s+/g, ' ').trim()\n  || $('span.a-badge-text').text().replace(/\\s+/g, ' ').trim()\n  || 'None';\n\n// ----- Stock -----\nlet stock = $('#availability').text().trim()\n  || $('div#availability span').text().trim()\n  || 'Stock info not found';\n\n// ----- Ratings / Stars -----\nlet rating = $('span[data-asin]').find('.a-icon-alt').first().text().trim()\n  || $('span.a-icon-alt').first().text().trim()\n  || 'No rating';\n\n// ----- Shipping Date -----\nlet shipping = $('#deliveryMessageMirId').text().trim()\n  || $('div#mir-layout-DELIVERY_BLOCK span.a-text-bold').last().parent().text().trim()\n  || $('span:contains(\"delivery\")').text().trim()\n  || 'Shipping info not found';\n\n// ----- Brand or Seller -----\nlet brand = $('#bylineInfo').text().trim()\n  || $('a#bylineInfo').text().trim()\n  || 'Brand not found';\n\n// ----- Output -----\nreturn {\n  json: {\n    title,\n    price,\n    coupon,\n    badge,\n    stock,\n    rating,\n    shipping,\n    brand,\n    timestamp: new Date().toISOString()\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        120
+      ],
+      "id": "ad22b65b-92c1-49f8-9016-a6912b417853",
+      "name": "fillter data"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Tav6v9mOYEi0_kTuskQWLe9KGGciGqtqCQM4WSfmHHg",
+          "mode": "list",
+          "cachedResultName": "competitor",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tav6v9mOYEi0_kTuskQWLe9KGGciGqtqCQM4WSfmHHg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tav6v9mOYEi0_kTuskQWLe9KGGciGqtqCQM4WSfmHHg/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        880,
+        100
+      ],
+      "id": "bf9c3762-3de6-4246-a271-60a09783fbcd",
+      "name": "competitor1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m6gjlPl19Kp6f8ta",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8bbcb07b-e9d3-42d5-be6f-fc2745bf39af",
+              "leftValue": "={{ $('Store Access Token1').item.json.accessToken }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1020,
+        320
+      ],
+      "id": "8d843c37-38e9-4eb5-a422-1b1d10e896ef",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.scrapingdog.com/amazon/product",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "68589e619e3b923ef4046595"
+            },
+            {
+              "name": "asin",
+              "value": "={{ $json.ASIN }}"
+            },
+            {
+              "name": "domain",
+              "value": "com"
+            },
+            {
+              "name": "postal_code"
+            },
+            {
+              "name": "country",
+              "value": "us"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        120
+      ],
+      "id": "6aa909f7-defe-4625-98f6-3466aed9757e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_competitor_scrap",
+          "mode": "list",
+          "cachedResultName": "amazon_competitor_scrap"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "asin",
+              "value": "={{ $json.asin }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2620,
+        100
+      ],
+      "id": "7c6b07b8-aab2-4b6a-95d5-ff4ed59b19a1",
+      "name": "Postgres",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get existing data from DB and current scraped data\nconst existing = $input.first()?.json;\nconst current = $('Edit Fields1').first().json;\n\n// Fields you want to compare\nconst fieldsToCompare = [\n  'price',\n  'coupon',\n  'title',\n  'badge',\n  'stock',\n  'ratings_stars',\n  'total_reviews'\n];\n\n// If no existing record, mark as new and prepare Slack message\nif (!existing) {\n  return [\n    {\n      json: {\n        ...current,\n        insert: true,\n        slackMessage: `🆕 *New Product Added*: ${ current.asin}`\n      }\n    }\n  ];\n}\n\n// Compare existing and current values\nlet hasChanged = false;\nconst changedFields = {};\n\nfor (const field of fieldsToCompare) {\n  const oldValue = existing[field];\n  const newValue = current[field];\n\n  const oldValNorm = oldValue == null ? '' : oldValue.toString().trim();\n  const newValNorm = newValue == null ? '' : newValue.toString().trim();\n\n  if (oldValNorm !== newValNorm) {\n    hasChanged = true;\n    changedFields[field] = {\n      old: oldValNorm,\n      new: newValNorm\n    };\n  }\n}\n\n// If changes found, mark as updated and build Slack message\nif (hasChanged) {\n  let message = ` asin: ${ current.asin}\\n`;\n  for (const [field, change] of Object.entries(changedFields)) {\n    message += `  - ${field}: \\`${change.old}\\` ➡️ \\`${change.new}\\`\\n`;\n  }\n\n  return [\n    {\n      json: {\n        ...current,\n        updated: true,\n        changedFields,\n        slackMessage: message\n      }\n    }\n  ];\n}\n\n// No changes, skip this item\nreturn [];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2780,
+        100
+      ],
+      "id": "2661f401-e7dd-4cf7-87ed-dc8a37ad557b",
+      "name": "compare data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9c07ebb6-e931-4324-8178-10d37abdb536",
+              "leftValue": "={{ $json[\"updated\"] === true || $json[\"insert\"] === true }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2980,
+        340
+      ],
+      "id": "f33bb877-dc96-4b36-9dd6-3adc06d2013a",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        3000,
+        20
+      ],
+      "id": "3f031282-d7fe-416b-9042-4e7a8d8e3df3",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0902EAQYDR",
+          "mode": "list",
+          "cachedResultName": "n8n-error_alerta"
+        },
+        "text": "=🤖 Error \n📒 workflow name: {{ $workflow.name }} \n📑error message: {{ $json.execution.error.message }} \n    {{ $json.execution.lastNodeExecuted }}\n⏰ {{ $now }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        3200,
+        20
+      ],
+      "id": "72379ba9-20b8-4a01-85c4-8d7141f9811a",
+      "name": "Slack",
+      "webhookId": "c8f08656-28d0-4e86-bc6c-562c5e0b5be5",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "7OlzJ8tALTCjCBjo",
+          "name": "slacke-auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "hour": 20
+            }
+          ]
+        }
+      },
+      "name": "every day 8. pm",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        220,
+        100
+      ],
+      "id": "48f7aa16-8c8b-4f2e-8963-7a852729667a"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_competitor_scrap",
+          "mode": "list",
+          "cachedResultName": "amazon_competitor_scrap"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asin": "={{ $('compare data').item.json.asin }}",
+            "price": "={{ $('compare data').item.json.price }}",
+            "coupon": "={{ $('compare data').item.json.coupon }}",
+            "badge": "={{ $('compare data').item.json.badge }}",
+            "product_name": "={{ $('compare data').item.json.product_name }}",
+            "competitor": "={{ $('compare data').item.json.competitor }}",
+            "title": "={{ $('compare data').item.json.title }}",
+            "stock": "={{ $('compare data').item.json.stock }}",
+            "ratings_stars": "={{ $('compare data').item.json.ratings_stars }}",
+            "shipping_date": "={{ $('compare data').item.json.shipping_date }}",
+            "brand_seller": "={{ $('compare data').item.json.brand_seller }}",
+            "country_origin": "={{ $('compare data').item.json.country_origin }}",
+            "product_category": "={{ $('compare data').item.json.product_category }}",
+            "category_id": "={{ $('compare data').item.json.category_id }}",
+            "total_reviews": "={{ $('compare data').item.json.total_reviews }}",
+            "best_seller_rank": "={{ $('compare data').item.json.best_seller_rank }}",
+            "scraped_at": "2025-07-01T10:00:34"
+          },
+          "matchingColumns": [
+            "asin"
+          ],
+          "schema": [
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "coupon",
+              "displayName": "coupon",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scraped_at",
+              "displayName": "scraped_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "badge",
+              "displayName": "badge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitor",
+              "displayName": "competitor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "ratings_stars",
+              "displayName": "ratings_stars",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "shipping_date",
+              "displayName": "shipping_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "brand_seller",
+              "displayName": "brand_seller",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "best_seller_rank",
+              "displayName": "best_seller_rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "country_origin",
+              "displayName": "country_origin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "product_category",
+              "displayName": "product_category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "category_id",
+              "displayName": "category_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "total_reviews",
+              "displayName": "total_reviews",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3200,
+        320
+      ],
+      "id": "3eb9752a-66ab-4707-9bdb-5a35f45da7dc",
+      "name": "competitor_web_scraping",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C095L5314HJ",
+          "mode": "list",
+          "cachedResultName": "n8n-amazon-cometitor-scraping"
+        },
+        "text": "=🛒 Today's changed Amazon Competitor data. 😊\n\n{{ $('compare data').item.json.slackMessage }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1880,
+        -60
+      ],
+      "id": "77bd9263-980f-4a45-b829-b34c752cd713",
+      "name": "Slack1",
+      "webhookId": "0f3503f9-ca88-4c46-8857-f863685f2905",
+      "executeOnce": false,
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "7OlzJ8tALTCjCBjo",
+          "name": "slacke-auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        240
+      ],
+      "id": "c3842756-abd3-4783-8a6b-3d0331995f6e",
+      "name": "Wait",
+      "webhookId": "9b31c9be-617d-4834-93e1-e451ec9a8b5c"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        20
+      ],
+      "id": "2b34facb-4e39-4246-8ba5-9cb678e154f3",
+      "name": "Wait1",
+      "webhookId": "fa41ca02-956f-40bb-b06f-b1d1e0ddfbec"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7d1cfc38-c101-43f5-b1d6-32aa0b5274b4",
+              "leftValue": "={{ $('compare data').item.json.slackMessage }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        20
+      ],
+      "id": "772e676f-d9d3-4e7a-b9a7-2b776afc62fe",
+      "name": "If2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replace Me1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get LWA Access Token1": {
+      "main": [
+        [
+          {
+            "node": "Store Access Token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Access Token1": {
+      "main": [
+        [
+          {
+            "node": "Calculate Report Window1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Report Window1": {
+      "main": [
+        [
+          {
+            "node": "competitor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scraping": {
+      "main": [
+        [
+          {
+            "node": "fillter data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fillter data": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "competitor1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get LWA Access Token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Scraping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres": {
+      "main": [
+        [
+          {
+            "node": "compare data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "compare data": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "competitor_web_scraping",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "every day 8. pm": {
+      "main": [
+        [
+          {
+            "node": "Get LWA Access Token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "competitor_web_scraping": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Slack1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "7RmcXowpk7YfIH7I"
+  },
+  "versionId": "6516a842-426b-46bd-894b-c237ac824555",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "23c4220a8a16f4c4c39844646b2207fce96613870fac4ee04df27664d46c68a7"
+  },
+  "id": "pzGUgb3Njqs6h2a1",
+  "tags": []
+}

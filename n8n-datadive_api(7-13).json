@@ -1,0 +1,3545 @@
+{
+  "name": "datadive api",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c03a444-b621-467d-8bd9-276976042188",
+              "leftValue": "={{ $json.data.niche.nicheId }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -960,
+        740
+      ],
+      "id": "cc37b7e0-8d28-402e-a797-6f34e868b432",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "url": "https://api.datadive.tools/v1/niches",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "x-api-key",
+              "value": "ozgmEcNRpA5Flp8GBJsrBa1A3UaiIOgH1DPcOzBs"
+            }
+          ]
+        },
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "currentPage",
+              "value": "=1"
+            },
+            {
+              "name": "pageSize",
+              "value": "20"
+            }
+          ]
+        }
+      },
+      "name": "DataDive API_niches",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -1840,
+        540
+      ],
+      "id": "04143d76-9576-4434-9bb9-70db8beffd7a",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "glImSzXTH6CCXDaJ",
+          "name": "DataDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "url": "=https://api.datadive.tools/v1/niches/{{ $json.data.niche.nicheId }}/keywords",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "x-api-key",
+              "value": "ozgmEcNRpA5Flp8GBJsrBa1A3UaiIOgH1DPcOzBs"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "name": "keywords",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        160,
+        140
+      ],
+      "id": "17c6f1c0-5213-4b72-be36-b2d03f41450b",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "glImSzXTH6CCXDaJ",
+          "name": "DataDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "url": "=https://api.datadive.tools/v1/niches/{{ $json.data.niche.nicheId }}/competitors",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "x-api-key",
+              "value": "ozgmEcNRpA5Flp8GBJsrBa1A3UaiIOgH1DPcOzBs"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "name": "competitors",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        160,
+        740
+      ],
+      "id": "e280ef06-ec2b-4476-a2ea-43f9d1e2b537",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "glImSzXTH6CCXDaJ",
+          "name": "DataDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "url": "=https://api.datadive.tools/v1/niches/{{ $json.data.niche.nicheId }}/ranking-juices",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "x-api-key",
+              "value": "ozgmEcNRpA5Flp8GBJsrBa1A3UaiIOgH1DPcOzBs"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "name": "ranking_juices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        180,
+        400
+      ],
+      "id": "ce44c692-f0f3-4054-b140-ccc5677037ed",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "glImSzXTH6CCXDaJ",
+          "name": "DataDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "url": "=https://api.datadive.tools/v1/niches/{{ $json.data.niche.nicheId }}/roots",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "x-api-key",
+              "value": "ozgmEcNRpA5Flp8GBJsrBa1A3UaiIOgH1DPcOzBs"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "name": "roots",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        960
+      ],
+      "id": "02c506f2-b311-4885-9370-108e6ace49ad",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "glImSzXTH6CCXDaJ",
+          "name": "DataDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "url": "=https://api.datadive.tools/v1/niches/rank-radars",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "x-api-key",
+              "value": "ozgmEcNRpA5Flp8GBJsrBa1A3UaiIOgH1DPcOzBs"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "nicheId",
+              "value": "={{ $json.data.niche.nicheId }}"
+            },
+            {
+              "name": "status",
+              "value": "ALL"
+            },
+            {
+              "name": "pageSize",
+              "value": "=20"
+            },
+            {
+              "name": "currentPage",
+              "value": "=1"
+            },
+            {
+              "name": "searchText"
+            }
+          ]
+        }
+      },
+      "name": "rank-radars",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        1320
+      ],
+      "id": "f4cffea2-f8db-4f79-9ca2-a8f2cd7c31e8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "glImSzXTH6CCXDaJ",
+          "name": "DataDive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.datadive.tools/v1/niches/rank-radars/{{ $json.data.data[0].id }}",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "x-api-key",
+              "value": "ozgmEcNRpA5Flp8GBJsrBa1A3UaiIOgH1DPcOzBs"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "nicheId",
+              "value": "={{ $('recent').item.json.data.niche.nicheId }}"
+            },
+            {
+              "name": "startDate",
+              "value": "={{ $('recent').item.json.dataStartTime }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $('recent').item.json.dataEndTime }}"
+            }
+          ]
+        }
+      },
+      "name": "rank-radarsid",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        460,
+        1280
+      ],
+      "id": "379f4cc8-9d1a-4d70-8a88-fd8045ae5c44"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -740,
+        520
+      ],
+      "id": "ba79651b-1234-4d46-b245-05a11d054df1",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me1",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        660
+      ],
+      "id": "34c5e366-0137-4c0d-b245-8a92262196a9"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -340,
+        760
+      ],
+      "id": "f875643e-1546-43a8-9d91-13a2b4f03903",
+      "name": "Wait",
+      "webhookId": "f5674197-eaa3-4f28-b3cc-b0304c394f7c"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        1280
+      ],
+      "id": "95741884-6dfb-4ccd-b43f-671c08ecabaa",
+      "name": "Wait1",
+      "webhookId": "605eb2c0-ee8f-4aa1-b71c-c4f91a59e989"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85df4ac0-9391-4a4b-b4c7-be3c4bc91114",
+              "name": "currentListing_rankingJuice",
+              "value": "={{ $json.data.currentListing.rankingJuice }}",
+              "type": "string"
+            },
+            {
+              "id": "b51dfbc0-06bc-4383-b53d-ad5bd572ddac",
+              "name": "current_title_rankingJuice",
+              "value": "={{ $json.data.currentListing.title.rankingJuice }}",
+              "type": "string"
+            },
+            {
+              "id": "97533264-f0b2-44c0-a214-a5d2cb887d0e",
+              "name": "current_bullets_rankingJuice",
+              "value": "={{ $json.data.currentListing.bullets.rankingJuice }}",
+              "type": "string"
+            },
+            {
+              "id": "8848a0f9-b116-4bd7-a20e-0e8ff66d48c7",
+              "name": "current_description_rankingJuice",
+              "value": "={{ $json.data.currentListing.description.rankingJuice }}",
+              "type": "string"
+            },
+            {
+              "id": "206599a5-7ffc-4354-85a0-6a3d5614d46b",
+              "name": "optimizedListing_rankingJuice",
+              "value": "={{ $json.data.optimizedListing.rankingJuice }}",
+              "type": "string"
+            },
+            {
+              "id": "5a986ccc-5490-485c-8895-51c3912c76d2",
+              "name": "optimized_title_rankingJuice",
+              "value": "={{ $json.data.optimizedListing.title.rankingJuice }}",
+              "type": "string"
+            },
+            {
+              "id": "cd6260c9-9e0f-4649-b02a-96f53cd6fbc1",
+              "name": "optimized_description_rankingJuice",
+              "value": "={{ $json.data.optimizedListing.description.rankingJuice }}",
+              "type": "string"
+            },
+            {
+              "id": "ebf9fb3f-5853-4ab5-98d0-a7c9f525b3fd",
+              "name": "data.competitors",
+              "value": "={{ $json.data.competitors }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        400
+      ],
+      "id": "8597b75c-4fb9-4f6d-a19b-2961c0992bba",
+      "name": "ranking_juices1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      request_id: $execution.id,\n      current_listing: parseInt($json.currentListing_rankingJuice),\n      current_title: parseInt($json.current_title_rankingJuice),\n      current_bullets: parseInt($json.current_bullets_rankingJuice),\n      current_description: parseInt($json.current_description_rankingJuice),\n      optimized_listing: parseInt($json.optimizedListing_rankingJuice),\n      optimized_title: parseInt($json.optimized_title_rankingJuice),\n      optimized_description: parseInt($json.optimized_description_rankingJuice),\n      created_at: new Date().toISOString()\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        360
+      ],
+      "id": "b4f64a92-4479-48ba-b9bc-0b82b7ac6da6",
+      "name": "ranking_summaries"
+    },
+    {
+      "parameters": {
+        "jsCode": "const competitors = $json.data.competitors;\n\nreturn competitors.map(item => ({\n  json: {\n    asin: item.asin,\n    total_ranking_juice: item.listing.rankingJuice,\n    title_ranking_juice: item.listing.title.rankingJuice,\n    bullets_ranking_juice: item.listing.bullets.rankingJuice,\n    description_ranking_juice: item.listing.description.rankingJuice,\n    request_id: $execution.id,\n    created_at: new Date().toISOString()\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        500
+      ],
+      "id": "d371238d-80f9-425a-a0cf-388521551cfa",
+      "name": "Competitor Listings"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Tav6v9mOYEi0_kTuskQWLe9KGGciGqtqCQM4WSfmHHg",
+          "mode": "list",
+          "cachedResultName": "competitor",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tav6v9mOYEi0_kTuskQWLe9KGGciGqtqCQM4WSfmHHg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tav6v9mOYEi0_kTuskQWLe9KGGciGqtqCQM4WSfmHHg/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -1700,
+        700
+      ],
+      "id": "8948ef71-3a51-49cd-b97d-0e070f173f82",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m6gjlPl19Kp6f8ta",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const niches = $('DataDive API_niches').first().json.data;\nconst items = $input.all();\n\n// Create a Set to track already printed product names\nconst seenNames = new Set();\n\n// Filter for unique product names\nconst uniqueProducts = items.filter(item => {\n  const name = item.json['Product Name']?.toLowerCase().trim();\n  if (!name || seenNames.has(name)) return false;\n  seenNames.add(name);\n  return true;\n});\n\n// Correct return block (NO semicolon after return!)\nreturn [\n  {\n    json: {\n      nichesdata: niches,\n      sheetsdata: uniqueProducts.map(item => item.json)\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1560,
+        480
+      ],
+      "id": "3a3adfb9-3c4d-47f2-a41a-6d6c1c0ab898",
+      "name": "add function"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function node code\n// Assumes input data is in items[0].json as provided in your example\n\nconst data = items[0].json;\n\nconst sheets = data.sheetsdata;\nconst niches = data.nichesdata;\n\n// Helper: returns true if two strings share at least one word (case-insensitive)\nfunction haveCommonWord(str1, str2) {\n  const words1 = str1.toLowerCase().split(/\\s+/);\n  const words2 = str2.toLowerCase().split(/\\s+/);\n  return words1.some(word => words2.includes(word));\n}\n\n// For each product, find matching niches\nconst results = sheets.map(product => {\n  const productName = product[\"Product Name\"];\n  // Find all niche objects that share at least one word with product name\n  const matchingNiches = niches.filter(niche =>\n    haveCommonWord(productName, niche.heroKeyword)\n  );\n  return {\n    product,\n    matchingNiches\n  };\n});\n\n// Output: one item per product, with the product and its matching niches\nreturn results.map(r => ({ json: r }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1420,
+        700
+      ],
+      "id": "d3d7254a-994c-4972-bba8-a268f51654fb",
+      "name": "match fillter nicheid"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function Node: Output only one item per unique nicheId\n\nconst nicheMap = new Map();\n\nfor (const item of items) {\n  const product = item.json.product;\n  const matchingNiches = item.json.matchingNiches;\n\n  for (const niche of matchingNiches) {\n    // Only add if this nicheId hasn't been seen before\n    if (!nicheMap.has(niche.nicheId)) {\n      nicheMap.set(niche.nicheId, {\n        niche\n      });\n    }\n  }\n}\n\n// Convert Map values to n8n output format\nreturn Array.from(nicheMap.values()).map(obj => ({ json: obj }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1260,
+        480
+      ],
+      "id": "a229f3b7-37cb-4d19-a3b4-81ce2daffde4",
+      "name": "fillter"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get input array (from previous node)\nconst items = $input.all();\nconst now = new Date();\nconst yesterday = new Date(now.getTime() - 24*60*60*1000);\n\nyesterday.setDate(yesterday.getDate() - 1);\n\n// Format date to ISO8601 with UTC Z notation\nfunction formatDate(date) {\n  return date.toISOString().split('.')[0] + 'Z';\n}\n\nconst startDate = formatDate(new Date(Date.UTC(\n  yesterday.getUTCFullYear(),\n  yesterday.getUTCMonth(),\n  yesterday.getUTCDate(), 0, 0, 0)));\n\nconst endDate = formatDate(new Date(Date.UTC(\n  now.getUTCFullYear(),\n  now.getUTCMonth(),\n  now.getUTCDate(), 0, 0, 0)));\n\n// Flatten all input data into one array\nconst allData = items.map(item => item.json);\n\n// Sort by latestResearchDate (descending)\nallData.sort((a, b) => new Date(b.latestResearchDate) - new Date(a.latestResearchDate));\n\n// Return only the most recent one\nreturn [\n  {\n    json: {data:allData[0],\n    dataStartTime: yesterday.toISOString(),\n    dataEndTime:   now.toISOString(),}\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1120,
+        620
+      ],
+      "id": "59664459-1322-4eb1-bc04-4913a7c4a439",
+      "name": "recent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fef46710-4f2b-47b1-94e8-84ac1b8655ff",
+              "name": "data.niche.nicheId",
+              "value": "={{ $('recent').item.json.data.niche.nicheId }}",
+              "type": "string"
+            },
+            {
+              "id": "70ee3b5d-b376-4026-b35d-53475be543ce",
+              "name": "data.niche.heroKeyword",
+              "value": "={{ $('recent').item.json.data.niche.heroKeyword }}",
+              "type": "string"
+            },
+            {
+              "id": "7c022534-5c50-44e7-8071-71f936212564",
+              "name": "data.niche.nicheLabel",
+              "value": "={{ $('recent').item.json.data.niche.nicheLabel }}",
+              "type": "string"
+            },
+            {
+              "id": "984b3752-80a7-4df6-8b45-f21f88bb1278",
+              "name": "data.marketplace",
+              "value": "={{ $json.data.marketplace }}",
+              "type": "string"
+            },
+            {
+              "id": "41ed65ae-bd2b-49b2-9e5e-b7385e64352e",
+              "name": "data.statistics.numKeywords",
+              "value": "={{ $json.data.statistics.numKeywords }}",
+              "type": "number"
+            },
+            {
+              "id": "d5ce244d-dc98-4a26-8465-e6cffc49aaaf",
+              "name": "data.statistics.numVisibleKeywords",
+              "value": "={{ $json.data.statistics.numVisibleKeywords }}",
+              "type": "number"
+            },
+            {
+              "id": "9e456a63-b793-423c-bd1c-24684a942c04",
+              "name": "data.statistics.numMaxVisibleKeywords",
+              "value": "={{ $json.data.statistics.numMaxVisibleKeywords }}",
+              "type": "number"
+            },
+            {
+              "id": "28dfc14c-ac9a-4b88-bdaa-d8a685859c0e",
+              "name": "data.statistics.totalSvOfKeywords",
+              "value": "={{ $json.data.statistics.totalSvOfKeywords }}",
+              "type": "number"
+            },
+            {
+              "id": "b2a1c3c8-02f2-499c-87f1-7c700057f961",
+              "name": "data.statistics.totalSvOfVisibleKeywords",
+              "value": "={{ $json.data.statistics.totalSvOfVisibleKeywords }}",
+              "type": "number"
+            },
+            {
+              "id": "3edac60d-3c87-4e68-afb0-bedec12294bf",
+              "name": "data.statistics.totalSvOfVisibleOutlierKeywords",
+              "value": "={{ $json.data.statistics.totalSvOfVisibleOutlierKeywords }}",
+              "type": "number"
+            },
+            {
+              "id": "fb9302d3-6aee-49c0-9698-d6093898f007",
+              "name": "data.statistics.totalSvOfResidueKeywords",
+              "value": "={{ $json.data.statistics.totalSvOfResidueKeywords }}",
+              "type": "number"
+            },
+            {
+              "id": "5943a305-db9b-4d13-9967-8314425ea025",
+              "name": "data.benchmark.rating",
+              "value": "={{ $json.data.benchmark.rating }}",
+              "type": "number"
+            },
+            {
+              "id": "a5f553c5-9479-4b57-870d-a7dc318bcd9f",
+              "name": "data.benchmark.price",
+              "value": "={{ $json.data.benchmark.price }}",
+              "type": "number"
+            },
+            {
+              "id": "b72ff4f3-c9e3-4a0d-8252-69108b4a13df",
+              "name": "data.benchmark.sales",
+              "value": "={{ $json.data.benchmark.sales }}",
+              "type": "number"
+            },
+            {
+              "id": "40a122a2-dd4b-4ebc-8fa5-c273d24fbf91",
+              "name": "data.benchmark.salesLowerRange",
+              "value": "={{ $json.data.benchmark.salesLowerRange }}",
+              "type": "number"
+            },
+            {
+              "id": "e1685635-1113-44fb-9dc3-7d39fd0e395f",
+              "name": "data.benchmark.salesHigherRange",
+              "value": "={{ $json.data.benchmark.salesHigherRange }}",
+              "type": "number"
+            },
+            {
+              "id": "d0430834-336b-4d1d-af69-1b25aef2c051",
+              "name": "data.benchmark.revenue",
+              "value": "={{ $json.data.benchmark.revenue }}",
+              "type": "number"
+            },
+            {
+              "id": "a0bd6136-87be-4f98-9325-410c85e30349",
+              "name": "data.benchmark.revenueLowerRange",
+              "value": "={{ $json.data.benchmark.revenueLowerRange }}",
+              "type": "number"
+            },
+            {
+              "id": "9c46cf88-638f-4054-b5d5-c24d99c7ccd7",
+              "name": "data.benchmark.outlierKeywords",
+              "value": "={{ $json.data.benchmark.outlierKeywords }}",
+              "type": "number"
+            },
+            {
+              "id": "09624b90-4560-45e5-8426-1b702ca364a1",
+              "name": "data.benchmark.outlierSV",
+              "value": "={{ $json.data.benchmark.outlierSV }}",
+              "type": "number"
+            },
+            {
+              "id": "99ec39ee-8db3-401a-8787-5b78e6853f6b",
+              "name": "data.benchmark.numberOfVariations",
+              "value": "={{ $json.data.benchmark.numberOfVariations }}",
+              "type": "number"
+            },
+            {
+              "id": "36ad73ee-9b34-44e6-9fbc-ad6fe7a1aaa6",
+              "name": "data.benchmark.kwRankedOnP1",
+              "value": "={{ $json.data.benchmark.kwRankedOnP1 }}",
+              "type": "number"
+            },
+            {
+              "id": "db51fac7-2df3-48df-b747-50088019ad15",
+              "name": "data.benchmark.kwRankedOnP1Percent",
+              "value": "={{ $json.data.benchmark.kwRankedOnP1Percent }}",
+              "type": "number"
+            },
+            {
+              "id": "c06f7ad2-1fbc-4982-9f80-e3f3ae1333ae",
+              "name": "data.benchmark.kwRankedOnP1Evaluation",
+              "value": "={{ $json.data.benchmark.kwRankedOnP1Evaluation }}",
+              "type": "string"
+            },
+            {
+              "id": "66b3364d-050e-4e50-98d7-70a9260eb0be",
+              "name": "data.benchmark.svRankedOnP1",
+              "value": "={{ $json.data.benchmark.svRankedOnP1 }}",
+              "type": "number"
+            },
+            {
+              "id": "043b5f9e-a4ae-48f4-a75d-aaf74177131d",
+              "name": "data.benchmark.kwRankedOnP1Percent",
+              "value": "={{ $json.data.benchmark.kwRankedOnP1Percent }}",
+              "type": "number"
+            },
+            {
+              "id": "c72fa65a-8cdc-4cfd-ba77-c4c4856487a1",
+              "name": "data.benchmark.kwRankedOnP1Evaluation",
+              "value": "={{ $json.data.benchmark.kwRankedOnP1Evaluation }}",
+              "type": "string"
+            },
+            {
+              "id": "361796da-c6f3-42da-a1e5-20d8f63293ba",
+              "name": "data.benchmark.advertisedKws",
+              "value": "={{ $json.data.benchmark.advertisedKws }}",
+              "type": "number"
+            },
+            {
+              "id": "49456224-ff74-4a68-848e-847d73a196c7",
+              "name": "data.benchmark.advertisedKwsPercent",
+              "value": "={{ $json.data.benchmark.advertisedKwsPercent }}",
+              "type": "number"
+            },
+            {
+              "id": "045026b8-23ec-4610-bfad-3e17a0315df3",
+              "name": "data.benchmark.tosKwsAds",
+              "value": "={{ $json.data.benchmark.tosKwsAds }}",
+              "type": "number"
+            },
+            {
+              "id": "da9db4fe-78c6-48e5-bf89-4d6d9ddd83c0",
+              "name": "data.benchmark.tosKwsAdsPercent",
+              "value": "={{ $json.data.benchmark.tosKwsAdsPercent }}",
+              "type": "number"
+            },
+            {
+              "id": "bd98b4dd-a30c-42a9-b3e1-5b7690eb4861",
+              "name": "data.benchmark.tosKwsAdsEvaluation",
+              "value": "={{ $json.data.benchmark.tosKwsAdsEvaluation }}",
+              "type": "string"
+            },
+            {
+              "id": "8ad297e5-fc05-4d97-8570-1b384ec0665f",
+              "name": "data.benchmark.tosSvAds",
+              "value": "={{ $json.data.benchmark.tosSvAds }}",
+              "type": "number"
+            },
+            {
+              "id": "b3c15350-5490-44f6-b981-66d62e4e4e33",
+              "name": "data.benchmark.tosSvAdsPercent",
+              "value": "={{ $json.data.benchmark.tosSvAdsPercent }}",
+              "type": "number"
+            },
+            {
+              "id": "e88aa2c7-6c5b-4b75-aa68-b10d58b500a0",
+              "name": "data.benchmark.tosSvAdsEvaluation",
+              "value": "={{ $json.data.benchmark.tosSvAdsEvaluation }}",
+              "type": "string"
+            },
+            {
+              "id": "aaa84075-b314-418b-add2-0028dfaf637e",
+              "name": "data.competitorsStrength.searchVolume.veryStrongCompetitor.sellers",
+              "value": "={{ $json.data.competitorsStrength.searchVolume.veryStrongCompetitor.sellers }}",
+              "type": "number"
+            },
+            {
+              "id": "09a40a96-111d-4bb3-bc46-de04e3ff9043",
+              "name": "data.competitorsStrength.searchVolume.veryStrongCompetitor.percentage",
+              "value": "={{ $json.data.competitorsStrength.searchVolume.veryStrongCompetitor.percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "882490d0-06f9-4f44-8a02-5e377f668b29",
+              "name": "data.competitorsStrength.searchVolume.strongCompetitor.sellers",
+              "value": "={{ $json.data.competitorsStrength.searchVolume.strongCompetitor.sellers }}",
+              "type": "number"
+            },
+            {
+              "id": "0d802700-99ad-4cd7-b064-c7138fe23276",
+              "name": "data.competitorsStrength.searchVolume.strongCompetitor.percentage",
+              "value": "={{ $json.data.competitorsStrength.searchVolume.strongCompetitor.percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "00049fd9-0e03-4782-9b36-5de4acaf435e",
+              "name": "data.competitorsStrength.searchVolume.weakCompetitor.sellers",
+              "value": "={{ $json.data.competitorsStrength.searchVolume.weakCompetitor.sellers }}",
+              "type": "number"
+            },
+            {
+              "id": "17a376b0-d889-4c49-8ab0-4df6384536e5",
+              "name": "data.competitorsStrength.searchVolume.weakCompetitor.percentage",
+              "value": "={{ $json.data.competitorsStrength.searchVolume.weakCompetitor.percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "a277f4ad-ae1b-4d83-beb4-451cfd5e929f",
+              "name": "data.competitorsStrength.searchVolume.veryWeakCompetitor.sellers",
+              "value": "={{ $json.data.competitorsStrength.searchVolume.veryWeakCompetitor.sellers }}",
+              "type": "number"
+            },
+            {
+              "id": "da30ac80-f81e-4613-b80c-8a2dc51a1241",
+              "name": "data.competitorsStrength.searchVolume.veryWeakCompetitor.percentage",
+              "value": "={{ $json.data.competitorsStrength.searchVolume.veryWeakCompetitor.percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "6f5cb3a4-35d6-42ab-ba61-193e52add4c1",
+              "name": "data.competitorsStrength.keywords.veryStrongCompetitor.sellers",
+              "value": "={{ $json.data.competitorsStrength.keywords.veryStrongCompetitor.sellers }}",
+              "type": "number"
+            },
+            {
+              "id": "bbb1c18d-2e41-4b4e-ba59-1a56e14dd4a2",
+              "name": "data.competitorsStrength.keywords.veryStrongCompetitor.percentage",
+              "value": "={{ $json.data.competitorsStrength.keywords.veryStrongCompetitor.percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "b85ac744-a9c5-4ee9-97f3-de5198faa319",
+              "name": "data.competitorsStrength.keywords.strongCompetitor.sellers",
+              "value": "={{ $json.data.competitorsStrength.keywords.strongCompetitor.sellers }}",
+              "type": "number"
+            },
+            {
+              "id": "ba47405b-fdcc-4e0b-bdca-5863166c80af",
+              "name": "data.competitorsStrength.keywords.strongCompetitor.percentage",
+              "value": "={{ $json.data.competitorsStrength.keywords.strongCompetitor.percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "61440065-fddc-48dd-a868-2fac5a60d890",
+              "name": "data.competitorsStrength.keywords.weakCompetitor.sellers",
+              "value": "={{ $json.data.competitorsStrength.keywords.weakCompetitor.sellers }}",
+              "type": "number"
+            },
+            {
+              "id": "41052a76-8b60-4052-86d3-f70d4bd7a223",
+              "name": "data.competitorsStrength.keywords.weakCompetitor.percentage",
+              "value": "={{ $json.data.competitorsStrength.keywords.weakCompetitor.percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "84d6d036-ffea-4c56-b509-e5857ae727a1",
+              "name": "data.competitorsStrength.keywords.veryWeakCompetitor.sellers",
+              "value": "={{ $json.data.competitorsStrength.keywords.veryWeakCompetitor.sellers }}",
+              "type": "number"
+            },
+            {
+              "id": "44f37871-95fd-49bb-b976-6469b3099b76",
+              "name": "data.competitorsStrength.keywords.veryWeakCompetitor.percentage",
+              "value": "={{ $json.data.competitorsStrength.keywords.veryWeakCompetitor.percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "4c1d6e1c-9fd0-4c91-8d82-a0d7c9afb1fd",
+              "name": "data.latestResearchDate",
+              "value": "={{ $json.data.latestResearchDate }}",
+              "type": "string"
+            },
+            {
+              "id": "d4c08cac-acfa-43e6-8ccb-ee7e00cd46ec",
+              "name": "data.competitors",
+              "value": "={{ $json.data.competitors }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        740
+      ],
+      "id": "634d0816-e785-4f57-b583-2230f66d5185",
+      "name": "competitor"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $json.data.keywords.map(kw => {\n  return {\n    json: {\n      keyword: kw.keyword,\n      search_volume: kw.searchVolume,\n      normalized_keyword: kw.normalizedKeyword,\n      normalized_search_volume: kw.normalizedSearchVolume,\n      relevancy: kw.relevancy,\n      cpr8day_giveaways: kw.cpr8dayGiveAways || null,\n      competing_products: kw.competingProducts,\n      number_of_exacts: kw.numberOfExacts,\n      ranking_juice: kw.rankingJuice\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        960
+      ],
+      "id": "9e19cbd2-439a-42ea-9381-10fa9db7d7e7",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        620,
+        960
+      ],
+      "id": "7ab9ec86-aadd-4352-aa87-38a1da5a76f4",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        840,
+        980
+      ],
+      "id": "ec08d920-1709-4c61-987c-a0fa1fe93ac6"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        980
+      ],
+      "id": "38270300-d74f-4692-9596-74c9ff313757",
+      "name": "Wait2",
+      "webhookId": "6da1bf36-b078-4f35-964a-676b0897b158"
+    },
+    {
+      "parameters": {
+        "jsCode": "const keywords = $json.data.keywords || [];\n\n// Step 1: Filter for relevancy >= 0.4\nconst filtered = keywords.filter(kw => kw.relevancy >= 0.4);\n\n// Step 2: Sort by relevancy descending\nconst sorted = filtered.sort((a, b) => b.relevancy - a.relevancy);\n\n// Step 3: Take top 10\nconst top10 = sorted.slice(0, 50);\n\n// Step 4: Return\nreturn top10.map(kw => ({ json: kw }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        140
+      ],
+      "id": "11d5d0f9-57a2-4b43-bbd7-a68d16979bfe",
+      "name": "relevancy > 0.4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e4aa09e7-fd3c-4305-8078-6119ab55d5f9",
+              "leftValue": "={{ $json.relevancy }}",
+              "rightValue": 0.4,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        380,
+        960
+      ],
+      "id": "7a37943c-24de-49a7-a8ad-247e41c6562d",
+      "name": "Filter2"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C092FUDFESW",
+          "mode": "list",
+          "cachedResultName": "n8n-amazon_alert"
+        },
+        "text": "=🛒 *Product Alert!*\nProduct keyword asin rank, competitors, roots,etc by Datadive API COMPLETE! 😊😊\n\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -520,
+        440
+      ],
+      "id": "f26f203c-31d3-48b1-8ff7-62bce59b7cd1",
+      "name": "rank_radars",
+      "webhookId": "159c3bca-99b3-4a35-8522-66f9e7a78322",
+      "executeOnce": true,
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "7OlzJ8tALTCjCBjo",
+          "name": "slacke-auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let result = [];\n\nfor (const item of $input.all()) {\n  const data = item.json.data;\n\n  for (const keywordData of data) {\n    if (keywordData.relevancy >= 0.4) {\n      const keyword = keywordData.keyword;\n      const searchVolume = keywordData.searchVolume;\n      const relevancy = keywordData.relevancy;\n\n      for (const rank of keywordData.ranks) {\n        result.push({\n          json: {\n            keyword: keyword,\n            search_volume: searchVolume,\n            relevancy: relevancy,\n            date: rank.date,\n            organic_rank: rank.organicRank ?? null,\n            impression_rank: rank.impressionRank ?? null\n          }\n        });\n      }\n    }\n  }\n}\n\nreturn result;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1280
+      ],
+      "id": "e38670bb-0451-4f28-9708-0d63b0a44003",
+      "name": "ranks_radarsID"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step 1: Get all items\nconst allItems = $input.all();\n\n// Step 2: Extract all dates\nconst dates = allItems.map(i => i.json.date).filter(Boolean);\n\n// Step 3: Find the most recent date\nconst mostRecentDate = dates.sort((a, b) => new Date(b) - new Date(a))[0];\n\n// Step 4: Filter items by that recent date\nconst filtered = allItems.filter(i => i.json.date === mostRecentDate);\n\n// Step 5: Return only items from the most recent date\nreturn filtered;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        1280
+      ],
+      "id": "d09d1a0f-103f-480e-a8c9-e311e3c93968",
+      "name": "recent_ranks_radarsID"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_datadive_rank_radars_asins",
+          "mode": "list",
+          "cachedResultName": "amazon_datadive_rank_radars_asins"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.data.data[0].status }}",
+            "id": "={{ $json.data.data[0].id }}",
+            "asin_id": "={{ $json.data.data[0].asin.id }}",
+            "asin_krt_id": "={{ $json.data.data[0].asin.krtId }}",
+            "asin_code": "={{ $json.data.data[0].asin.asin }}",
+            "title": "={{ $json.data.data[0].title }}",
+            "marketplace": "={{ $json.data.data[0].marketplace }}",
+            "keyword_count": "={{ $json.data.data[0].keywordCount }}",
+            "image_urls": "={{ $json.data.data[0].imageUrl }}",
+            "top10_kw": "={{ $json.data.data[0].top10KW }}",
+            "top10_sv": "={{ $json.data.data[0].top10SV }}",
+            "top50_kw": "={{ $json.data.data[0].top50KW }}",
+            "top50_sv": "={{ $json.data.data[0].top50SV }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": true,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "asin_id",
+              "displayName": "asin_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "asin_krt_id",
+              "displayName": "asin_krt_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "asin_code",
+              "displayName": "asin_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "marketplace",
+              "displayName": "marketplace",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keyword_count",
+              "displayName": "keyword_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "image_urls",
+              "displayName": "image_urls",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "top10_kw",
+              "displayName": "top10_kw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "top10_sv",
+              "displayName": "top10_sv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "top50_kw",
+              "displayName": "top50_kw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "top50_sv",
+              "displayName": "top50_sv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        460,
+        1500
+      ],
+      "id": "57466a82-0681-414e-abb6-880aab72f100",
+      "name": "rank_radars1",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# DataDive API\nThis is a workflow that receives niches and nichesid through datadive API, obtains keywords and competitors, rank juice, roots, and rank radars, stores them in a database, and reports them to Slack.",
+        "height": 140,
+        "width": 1040
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2020,
+        280
+      ],
+      "id": "f3191e44-66f3-4426-9527-f8f73b5bb991",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## DataDive APi \n1. Get niches and nichesID.\n2. filler and recent data.",
+        "height": 480,
+        "width": 1040,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2020,
+        420
+      ],
+      "id": "1cdf75c2-b366-4b86-93e9-75cd6e94a89e",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Get keywards\n",
+        "height": 280,
+        "width": 1480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        60
+      ],
+      "id": "bf9b777a-3b91-4c28-a69d-55f515b74de4",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Get Ranking Juice, ranking_summaries and competitor listenings\n",
+        "height": 320,
+        "width": 1480,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        340
+      ],
+      "id": "93ebebeb-1efc-40ce-8a94-b2247a71f7ad",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Get Competitors\n",
+        "height": 220,
+        "width": 1480,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        660
+      ],
+      "id": "8adf2f2c-43ac-4863-a5d6-eda7902ae4de",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Get Roots\n",
+        "height": 300,
+        "width": 1600
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        900
+      ],
+      "id": "9d558940-1e46-4f43-aae0-a2ca6368fb6b",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Get Ranking radarsID\n",
+        "height": 220,
+        "width": 1600,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        1220
+      ],
+      "id": "94d81eff-0394-4f65-8cfa-40c287aba0e9",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Get Rank Radars",
+        "height": 180,
+        "width": 520,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        320,
+        1460
+      ],
+      "id": "fecef9ab-8a86-496a-8a5a-2b9ce0741eaa",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## Error and overload blocking logic",
+        "height": 480,
+        "width": 900
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -980,
+        420
+      ],
+      "id": "1de20dc2-97c0-4d62-96ea-6597937652af",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        1500
+      ],
+      "id": "5ff446ef-7908-450c-a0ad-4e8d8eab0b90",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0902EAQYDR",
+          "mode": "list",
+          "cachedResultName": "n8n-error_alerta"
+        },
+        "text": "=🤖 Error\n📒 workflow name: {{ $workflow.name }}\n📑error message: {{ $json.execution.error.message }}\n     {{ $json.execution.lastNodeExecuted }}\n⏰ {{ $now }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        1500
+      ],
+      "id": "6c35bca0-802e-4e5a-aef4-3d6c3618a34d",
+      "name": "Slack",
+      "webhookId": "49305bb6-aea5-4003-b01d-907cd6717359",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "7OlzJ8tALTCjCBjo",
+          "name": "slacke-auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Error alert",
+        "height": 180,
+        "width": 520,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        1460
+      ],
+      "id": "558c090d-0973-4ad9-9941-de6ef09cd620",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = items[0].json.data;\nreturn d.competitors.map(comp => {\n  return {\n    json: {\n      nicheID: d.niche.nicheId,\n      brand: comp.brand,\n      asin: comp.asin,\n      price: comp.price,\n      rating: comp.rating,\n      sales: comp.sales,\n      revenue: comp.revenue,\n      reviewCount: comp.reviewCount,\n      outlierKws: comp.outlierKws,\n      outlierSV: comp.outlierSV,\n      listingCreationDate: comp.listingCreationDate,\n      listingCreationDateEvaluation: comp.listingCreationDateEvaluation,\n      svRankedOnP1: comp.svRankedOnP1,\n      svRankedOnP1Percent: comp.svRankedOnP1Percent,\n      svRankedOnP1Evaluation: comp.svRankedOnP1Evaluation,\n      kwRankedOnP1: comp.kwRankedOnP1,\n      kwRankedOnP1Percent: comp.kwRankedOnP1Percent,\n      kwRankedOnP1Evaluation: comp.kwRankedOnP1Evaluation,\n      fulfillment: comp.fulfillment,\n      category: comp.category,\n      numberOfVariations: comp.numberOfVariations,\n      imageUrl: comp.imageUrl,\n      listingRankingJuicevalue: comp.listingRankingJuice?.value ?? 0,\n      listingRankingJuice_title_rankingJuice: comp.listingRankingJuice.contribution?.title.rankingJuice ?? 0,\n      listingRankingJuice_title_weight: comp.listingRankingJuice.contribution?.title.weight ?? 0,\n      listingRankingJuice_title_listingRankingJuice: comp.listingRankingJuice.contribution?.title.listingRankingJuice ?? 0,\n      listingRankingJuice_bullets_rankingJuice: comp.listingRankingJuice.contribution?.bullets.rankingJuice ?? 0,\n      listingRankingJuice_bullets_weight: comp.listingRankingJuice.contribution?.bullets.weight ?? 0,\n      listingRankingJuice_bullets_listingRankingJuice: comp.listingRankingJuice.contribution?.bullets.listingRankingJuice ?? 0,\n      listingRankingJuice_description_rankingJuice: comp.listingRankingJuice.contribution?.description.rankingJuice ?? 0,\n      listingRankingJuice_description_weight: comp.listingRankingJuice.contribution?.description.weight ?? 0,\n      listingRankingJuice_description_listingRankingJuice: comp.listingRankingJuice.contribution?.description.listingRankingJuice ?? 0,\n      \n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        780
+      ],
+      "id": "a4196ec9-1f17-4861-bc00-b21c8962d06f",
+      "name": "nicheID_competitors"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = items[0].json.data;\n\nreturn [\n  {\n    json: {\n      nicheId: d.niche.nicheId,\n      heroKeyword: d.niche.heroKeyword,\n      nicheLabel: d.niche.nicheLabel,\n      marketplace: d.marketplace,\n      statistics_numkeywords: d.statistics.numkeywords,\n      statistics_numVisibleKeywords: d.statistics.numVisibleKeywords,\n      statistics_numMaxVisibleKeywords: d.statistics.numMaxVisibleKeywords,\n      statistics_totalSvOfKeywords: d.statistics.totalSvOfKeywords,\n      statistics_totalSvOfVisibleKeywords: d.statistics.totalSvOfVisibleKeywords,\n      statistics_totalSvOfVisibleoutlierKeywords: d.statistics.totalSvOfVisibleOutlierKeywords,\n      statistics_totalSvOfResidueKeywords: d.statistics.totalSvOfResidueKeywords,\n      benchmark: d.benchmark,\n      competitorsStrength: d.competitorsStrength,\n      latestResearchDate: d.latestResearchDate,\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        660
+      ],
+      "id": "a59abd8d-9855-43b5-acd5-76da70f0992b",
+      "name": "nicheid_joindata"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0eb653f-68de-423b-b56e-817b2691c56c",
+              "name": "keyword",
+              "value": "={{ $json.keyword }}",
+              "type": "string"
+            },
+            {
+              "id": "a50ef506-2590-42cb-ba04-522f81642cd1",
+              "name": "searchVolume",
+              "value": "={{ $json.searchVolume }}",
+              "type": "number"
+            },
+            {
+              "id": "ac4f8114-e9c0-4e5e-a1f8-5d053bd4c7dd",
+              "name": "relevancy",
+              "value": "={{ $json.relevancy }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        60
+      ],
+      "id": "b6e5ec30-d4a1-412c-9fe8-55c666983ae7",
+      "name": "amazon_keywords"
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = [];\n\n// Loop over the input items\nfor (const item of items) {\n  // Extract keyword and asinRanks from the input data\n  const keyword = item.json.keyword;\n  const asinRanks = item.json.asinRanks || {};  // Default to empty object if asinRanks is not present\n\n  // Loop over each ASIN and its corresponding rank\n  for (const [asin, rank] of Object.entries(asinRanks)) {\n    // Ensure that the rank is a valid number\n    if (typeof rank === \"number\") {\n      output.push({\n        json: {\n          keyword: keyword,  // Include the keyword\n          asin: asin,  // Include the ASIN\n          rank: rank,  // Include the rank\n        }\n      });\n    }\n  }\n}\n\nreturn output;  // Return the output in the desired format\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        200
+      ],
+      "id": "26f6c392-e5a2-41ec-9248-c2975dd192a5",
+      "name": "keyword_asin_ranks"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "12WHLg_umSPi895RsZbPVju72OqvjbJWw5ekPaHw4ugY",
+          "mode": "list",
+          "cachedResultName": "keyword_asin_ranks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WHLg_umSPi895RsZbPVju72OqvjbJWw5ekPaHw4ugY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WHLg_umSPi895RsZbPVju72OqvjbJWw5ekPaHw4ugY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asin": "={{ $json.asin }}",
+            "keyword": "={{ $json.keyword }}",
+            "rank": "={{ $json.rank }}"
+          },
+          "matchingColumns": [
+            "keyword"
+          ],
+          "schema": [
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rank",
+              "displayName": "rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1220,
+        200
+      ],
+      "id": "7f9bf1d0-ac1c-4373-901c-d812b57db1c7",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m6gjlPl19Kp6f8ta",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "hour": 20
+            }
+          ]
+        }
+      },
+      "name": "every days at 8 PM",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        -2020,
+        600
+      ],
+      "id": "3aed1018-7a9a-4fd1-b405-4dda2e7ef68a"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_datadive_keyword",
+          "mode": "list",
+          "cachedResultName": "amazon_datadive_keyword"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "relevancy": "={{ $json.relevancy }}",
+            "keywords": "={{ $json.keyword }}",
+            "searchvolume": "={{ $json.searchVolume }}"
+          },
+          "matchingColumns": [
+            "keywords"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "keywords",
+              "displayName": "keywords",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "searchvolume",
+              "displayName": "searchvolume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "relevancy",
+              "displayName": "relevancy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        60
+      ],
+      "id": "17dc5345-4cf0-4e44-9d46-f82996776931",
+      "name": "amazon_datadive_keyword",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_datadive_asin_rank_juice",
+          "mode": "list",
+          "cachedResultName": "amazon_datadive_asin_rank_juice"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asin": "={{ $json.asin }}",
+            "total_ranking_juice": "={{ $json.total_ranking_juice }}",
+            "title_ranking_juice": "={{ $json.title_ranking_juice }}",
+            "bullets_ranking_juice": "={{ $json.bullets_ranking_juice }}",
+            "description_ranking_juice": "={{ $json.description_ranking_juice }}",
+            "request_id": "={{ $json.request_id }}",
+            "created_at": "={{ $json.created_at }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_ranking_juice",
+              "displayName": "total_ranking_juice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title_ranking_juice",
+              "displayName": "title_ranking_juice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bullets_ranking_juice",
+              "displayName": "bullets_ranking_juice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description_ranking_juice",
+              "displayName": "description_ranking_juice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1000,
+        500
+      ],
+      "id": "c3b92f93-91e2-4b23-a9ad-dcd0f368406f",
+      "name": "amazon_asin_rank_juice",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_datadive_niche_info",
+          "mode": "list",
+          "cachedResultName": "amazon_datadive_niche_info"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nicheId": "={{ $json.nicheId }}",
+            "herokeyword": "={{ $json.heroKeyword }}",
+            "nicheLabel": "={{ $json.nicheLabel }}",
+            "statistics_numKeywords": "={{ $json.statistics_numVisibleKeywords }}",
+            "statistics_numVisibleKeywords": "={{ $json.statistics_numMaxVisibleKeywords }}",
+            "statistics_numMaxVisibleKeywords": "={{ $json.statistics_totalSvOfKeywords }}",
+            "totalSvOfKeywords": "={{ $json.statistics_totalSvOfKeywords }}",
+            "totalSvOfVisibleKeywords": "={{ $json.statistics_totalSvOfVisibleKeywords }}",
+            "totalSvOfVisibleOutlierKeywords": "={{ $json.statistics_totalSvOfVisibleoutlierKeywords }}",
+            "totalSvOfResidueKeywords": "={{ $json.statistics_totalSvOfResidueKeywords }}",
+            "benchmark_rating": "={{ $json.benchmark.rating }}",
+            "benchmark_price": "={{ $json.benchmark.price }}",
+            "benchmark_sales": "={{ $json.benchmark.sales }}",
+            "benchmark_salesLowerRange": "={{ $json.benchmark.salesLowerRange }}",
+            "benchmark_revenue": "={{ $json.benchmark.revenue }}",
+            "benchmark_revenueLowerRange": "={{ $json.benchmark.revenueLowerRange }}",
+            "benchmark_ourlierKeywords": "={{ $json.benchmark.outlierKeywords }}",
+            "benchmark_outlierSV": "={{ $json.benchmark.outlierSV }}",
+            "benchmark_numberOfVariations": "={{ $json.benchmark.numberOfVariations }}",
+            "benchmark_kwRankedOnP1": "={{ $json.benchmark.kwRankedOnP1 }}",
+            "benchmark_kwRankedOnP1Percent": "={{ $json.benchmark.kwRankedOnP1Percent }}",
+            "benchmark_kwRankedOnP1Evaluation": "={{ $json.benchmark.kwRankedOnP1Evaluation }}",
+            "benchmark_svRankedOnP1": "={{ $json.benchmark.svRankedOnP1 }}",
+            "benchmark_advertisedKws": "={{ $json.benchmark.advertisedKws }}",
+            "benchmark_advertisedKwsPercent": "={{ $json.benchmark.advertisedKwsPercent }}",
+            "benchmark_tosKwsAds": "={{ $json.benchmark.tosKwsAds }}",
+            "benchmark_tosKwsAdsPercent": "={{ $json.benchmark.tosKwsAdsPercent }}",
+            "benchmark_tosKwsAdsEvaluation": "={{ $json.benchmark.tosKwsAdsEvaluation }}",
+            "benchmark_tosSvAds": "={{ $json.benchmark.tosSvAds }}",
+            "benchmark_tosSvAdsPercent": "={{ $json.benchmark.tosSvAdsPercent }}",
+            "benchmark_tosSvEvaluation": "={{ $json.benchmark.tosSvAdsEvaluation }}",
+            "competitorsStrength_searchVolume_vSCompetitor_sellers": "={{ $json.competitorsStrength.searchVolume.veryStrongCompetitor.sellers }}",
+            "competitorsStrength_searchVolume_vsCompetior_percentage": "={{ $json.competitorsStrength.searchVolume.veryStrongCompetitor.percentage }}",
+            "competitorsStrength_searchVolume_sCompetitor_sellers": "={{ $json.competitorsStrength.searchVolume.strongCompetitor.sellers }}",
+            "competitorsStrength_searchVolume_sCompetitor_percentage": "={{ $json.competitorsStrength.searchVolume.strongCompetitor.percentage }}",
+            "competitorsStrength_searchVolume_weakCompetitor_sellers": "={{ $json.competitorsStrength.searchVolume.weakCompetitor.sellers }}",
+            "competitorsStrength_searchVolume_weakCompetitor_percentage": "={{ $json.competitorsStrength.searchVolume.weakCompetitor.percentage }}",
+            "competitorsStrength_searchVolume_vwCompetitor_sellers": "={{ $json.competitorsStrength.searchVolume.veryWeakCompetitor.sellers }}",
+            "competitorsStrength_searchVolume_vwCompetitor_percentage": "={{ $json.competitorsStrength.searchVolume.veryWeakCompetitor.percentage }}",
+            "keywords_vsCompetitor_sellers": "={{ $json.competitorsStrength.keywords.veryStrongCompetitor.sellers }}",
+            "keywords_vsCompetitor_percentage": "={{ $json.competitorsStrength.keywords.strongCompetitor.percentage }}",
+            "keywords_sCompetitor_sellers": "={{ $json.competitorsStrength.keywords.weakCompetitor.sellers }}",
+            "keywords_sCompetitor_percentage": "={{ $json.competitorsStrength.keywords.strongCompetitor.percentage }}",
+            "keywords_wCompetitor_seller": "={{ $json.competitorsStrength.keywords.weakCompetitor.sellers }}",
+            "keywords_wCompetitor_percentage": "={{ $json.competitorsStrength.keywords.weakCompetitor.percentage }}",
+            "keywords_vwCompetitor_seller": "={{ $json.competitorsStrength.keywords.veryWeakCompetitor.sellers }}",
+            "keywords_vwCompetitor_percentage": "={{ $json.competitorsStrength.keywords.veryWeakCompetitor.percentage }}"
+          },
+          "matchingColumns": [
+            "nicheId"
+          ],
+          "schema": [
+            {
+              "id": "nicheId",
+              "displayName": "nicheId",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "herokeyword",
+              "displayName": "herokeyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "nicheLabel",
+              "displayName": "nicheLabel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "statistics_numKeywords",
+              "displayName": "statistics_numKeywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "statistics_numVisibleKeywords",
+              "displayName": "statistics_numVisibleKeywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "statistics_numMaxVisibleKeywords",
+              "displayName": "statistics_numMaxVisibleKeywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "totalSvOfKeywords",
+              "displayName": "totalSvOfKeywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "totalSvOfVisibleKeywords",
+              "displayName": "totalSvOfVisibleKeywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "totalSvOfVisibleOutlierKeywords",
+              "displayName": "totalSvOfVisibleOutlierKeywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "totalSvOfResidueKeywords",
+              "displayName": "totalSvOfResidueKeywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_rating",
+              "displayName": "benchmark_rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_price",
+              "displayName": "benchmark_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_sales",
+              "displayName": "benchmark_sales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_salesLowerRange",
+              "displayName": "benchmark_salesLowerRange",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_revenue",
+              "displayName": "benchmark_revenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_revenueLowerRange",
+              "displayName": "benchmark_revenueLowerRange",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_ourlierKeywords",
+              "displayName": "benchmark_ourlierKeywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_outlierSV",
+              "displayName": "benchmark_outlierSV",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_numberOfVariations",
+              "displayName": "benchmark_numberOfVariations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_kwRankedOnP1",
+              "displayName": "benchmark_kwRankedOnP1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_kwRankedOnP1Percent",
+              "displayName": "benchmark_kwRankedOnP1Percent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_kwRankedOnP1Evaluation",
+              "displayName": "benchmark_kwRankedOnP1Evaluation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_svRankedOnP1",
+              "displayName": "benchmark_svRankedOnP1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_advertisedKws",
+              "displayName": "benchmark_advertisedKws",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_advertisedKwsPercent",
+              "displayName": "benchmark_advertisedKwsPercent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_tosKwsAds",
+              "displayName": "benchmark_tosKwsAds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_tosKwsAdsPercent",
+              "displayName": "benchmark_tosKwsAdsPercent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_tosKwsAdsEvaluation",
+              "displayName": "benchmark_tosKwsAdsEvaluation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_tosSvAds",
+              "displayName": "benchmark_tosSvAds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_tosSvAdsPercent",
+              "displayName": "benchmark_tosSvAdsPercent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "benchmark_tosSvEvaluation",
+              "displayName": "benchmark_tosSvEvaluation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitorsStrength_searchVolume_vSCompetitor_sellers",
+              "displayName": "competitorsStrength_searchVolume_vSCompetitor_sellers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitorsStrength_searchVolume_vsCompetior_percentage",
+              "displayName": "competitorsStrength_searchVolume_vsCompetior_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitorsStrength_searchVolume_sCompetitor_sellers",
+              "displayName": "competitorsStrength_searchVolume_sCompetitor_sellers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitorsStrength_searchVolume_sCompetitor_percentage",
+              "displayName": "competitorsStrength_searchVolume_sCompetitor_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitorsStrength_searchVolume_weakCompetitor_sellers",
+              "displayName": "competitorsStrength_searchVolume_weakCompetitor_sellers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitorsStrength_searchVolume_weakCompetitor_percentage",
+              "displayName": "competitorsStrength_searchVolume_weakCompetitor_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitorsStrength_searchVolume_vwCompetitor_sellers",
+              "displayName": "competitorsStrength_searchVolume_vwCompetitor_sellers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competitorsStrength_searchVolume_vwCompetitor_percentage",
+              "displayName": "competitorsStrength_searchVolume_vwCompetitor_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keywords_vsCompetitor_sellers",
+              "displayName": "keywords_vsCompetitor_sellers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keywords_vsCompetitor_percentage",
+              "displayName": "keywords_vsCompetitor_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keywords_sCompetitor_sellers",
+              "displayName": "keywords_sCompetitor_sellers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keywords_sCompetitor_percentage",
+              "displayName": "keywords_sCompetitor_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keywords_wCompetitor_seller",
+              "displayName": "keywords_wCompetitor_seller",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keywords_wCompetitor_percentage",
+              "displayName": "keywords_wCompetitor_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keywords_vwCompetitor_seller",
+              "displayName": "keywords_vwCompetitor_seller",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "keywords_vwCompetitor_percentage",
+              "displayName": "keywords_vwCompetitor_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1200,
+        660
+      ],
+      "id": "e781658e-bcdf-4bd7-bdfd-28576866205e",
+      "name": "amazon_datadive_niche_info",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_datadive_necheid_competitors",
+          "mode": "list",
+          "cachedResultName": "amazon_datadive_necheid_competitors"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asin": "={{ $json.asin }}",
+            "brand": "={{ $json.brand }}",
+            "price": "={{ $json.price }}",
+            "rating": "={{ $json.rating }}",
+            "sales": "={{ $json.sales }}",
+            "revenue": "={{ $json.revenue }}",
+            "reviewcount": "={{ $json.reviewCount }}",
+            "svrankedonp1": "={{ $json.svRankedOnP1 }}",
+            "svrankedonp1percent": "={{ $json.svRankedOnP1Percent }}",
+            "svrankedonp1evaluation": "={{ $json.svRankedOnP1Evaluation }}",
+            "kwrankedonp1": "={{ $json.kwRankedOnP1 }}",
+            "kwrankedonp1percent": "={{ $json.kwRankedOnP1Percent }}",
+            "kwrankedonp1evaluation": "={{ $json.kwRankedOnP1Evaluation }}",
+            "category": "={{ $json.category }}",
+            "fulfillment": "={{ $json.fulfillment }}",
+            "imageurl": "={{ $json.imageUrl }}",
+            "listingrankingjuice_value": "={{ $json.listingRankingJuicevalue }}",
+            "listingrankingjuice_title_rankingjuice": "={{ $json.listingRankingJuice_title_rankingJuice }}",
+            "listingrankingjuice_title_weight": "={{ $json.listingRankingJuice_title_weight }}",
+            "listingrankingjuice_title_listingrankingjuice": "={{ $json.listingRankingJuice_title_listingRankingJuice }}",
+            "listingrankingjuice_bullets_rankingjuice": "={{ $json.listingRankingJuice_bullets_rankingJuice }}",
+            "listingrankingjuice_bullets_weight": "={{ $json.listingRankingJuice_bullets_weight }}",
+            "listingrankingjuice_bullets_listingrankingjuice": "={{ $json.listingRankingJuice_bullets_listingRankingJuice }}",
+            "listingrankingjuice_description_rankingjuice": "={{ $json.listingRankingJuice_description_rankingJuice }}",
+            "listingrankingjuice_description_weight": "={{ $json.listingRankingJuice_description_weight }}",
+            "listingrankingjuice_description_listingrankingjuice": "={{ $json.listingRankingJuice_description_listingRankingJuice }}",
+            "nicheId": "={{ $json.nicheID }}",
+            "outlierKws": "={{ $json.outlierKws }}",
+            "outlierSV": "={{ $json.outlierSV }}",
+            "listingCreationDate": "={{ $json.listingCreationDate }}",
+            "listingCreationDateEvaluation": "={{ $json.listingCreationDateEvaluation }}"
+          },
+          "matchingColumns": [
+            "asin"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "sales",
+              "displayName": "sales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "revenue",
+              "displayName": "revenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "reviewcount",
+              "displayName": "reviewcount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "svrankedonp1",
+              "displayName": "svrankedonp1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "svrankedonp1percent",
+              "displayName": "svrankedonp1percent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "svrankedonp1evaluation",
+              "displayName": "svrankedonp1evaluation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "kwrankedonp1",
+              "displayName": "kwrankedonp1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "kwrankedonp1percent",
+              "displayName": "kwrankedonp1percent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "kwrankedonp1evaluation",
+              "displayName": "kwrankedonp1evaluation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "fulfillment",
+              "displayName": "fulfillment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "imageurl",
+              "displayName": "imageurl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_value",
+              "displayName": "listingrankingjuice_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_title_rankingjuice",
+              "displayName": "listingrankingjuice_title_rankingjuice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_title_weight",
+              "displayName": "listingrankingjuice_title_weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_title_listingrankingjuice",
+              "displayName": "listingrankingjuice_title_listingrankingjuice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_bullets_rankingjuice",
+              "displayName": "listingrankingjuice_bullets_rankingjuice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_bullets_weight",
+              "displayName": "listingrankingjuice_bullets_weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_bullets_listingrankingjuice",
+              "displayName": "listingrankingjuice_bullets_listingrankingjuice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_description_rankingjuice",
+              "displayName": "listingrankingjuice_description_rankingjuice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_description_weight",
+              "displayName": "listingrankingjuice_description_weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "listingrankingjuice_description_listingrankingjuice",
+              "displayName": "listingrankingjuice_description_listingrankingjuice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "nicheId",
+              "displayName": "nicheId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "outlierKws",
+              "displayName": "outlierKws",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "outlierSV",
+              "displayName": "outlierSV",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "listingCreationDate",
+              "displayName": "listingCreationDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "listingCreationDateEvaluation",
+              "displayName": "listingCreationDateEvaluation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        780
+      ],
+      "id": "4c8342a9-3936-43d3-857e-1c996843580a",
+      "name": "amazon_datadive_nicheid_competitors",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_datadive_roots_keywords",
+          "mode": "list",
+          "cachedResultName": "amazon_datadive_roots_keywords"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "search_volume": "={{ $json.search_volume }}",
+            "normalized_search_volume": "={{ $json.normalized_search_volume }}",
+            "relevancy": "={{ $json.relevancy }}",
+            "competing_products": "={{ $json.competing_products }}",
+            "ranking_juice": "={{ $json.ranking_juice }}",
+            "keyword": "={{ $json.keyword }}",
+            "normalized_keyword": "={{ $json.normalized_keyword }}",
+            "cpr8day_giveaways": "={{ $json.cpr8day_giveaways }}"
+          },
+          "matchingColumns": [
+            "keyword"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "search_volume",
+              "displayName": "search_volume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "normalized_keyword",
+              "displayName": "normalized_keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "normalized_search_volume",
+              "displayName": "normalized_search_volume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "relevancy",
+              "displayName": "relevancy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cpr8day_giveaways",
+              "displayName": "cpr8day_giveaways",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "competing_products",
+              "displayName": "competing_products",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "ranking_juice",
+              "displayName": "ranking_juice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1240,
+        980
+      ],
+      "id": "ad49df5a-a844-4f59-ae18-8a6da572045f",
+      "name": "amazon_datadive_roots_keywords",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_datadive_rank_radars",
+          "mode": "list",
+          "cachedResultName": "amazon_datadive_rank_radars"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "keyword": "={{ $json.keyword }}",
+            "date": "={{ $json.date }}",
+            "search_volume": "={{ $json.search_volume }}",
+            "relevancy": "={{ $json.relevancy }}",
+            "organic_rank": "={{ $json.organic_rank }}",
+            "impression_rank": "={{ $json.impression_rank }}"
+          },
+          "matchingColumns": [
+            "keyword",
+            "date"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "search_volume",
+              "displayName": "search_volume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "relevancy",
+              "displayName": "relevancy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "organic_rank",
+              "displayName": "organic_rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "impression_rank",
+              "displayName": "impression_rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1200,
+        1280
+      ],
+      "id": "e1af4603-fc29-49a1-a328-a09ba0d5eca0",
+      "name": "amazon_datadive_ranks_radarsID1",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_datadive_asin_rank_summaries",
+          "mode": "list",
+          "cachedResultName": "amazon_datadive_asin_rank_summaries"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "current_listing": "={{ $json.current_listing }}",
+            "current_title": "={{ $json.current_title }}",
+            "current_bullets": "={{ $json.current_bullets }}",
+            "current_description": "={{ $json.current_description }}",
+            "optimized_listing": "={{ $json.optimized_listing }}",
+            "optimized_title": "={{ $json.optimized_title }}",
+            "optimized_description": "={{ $json.optimized_description }}",
+            "created_at": "={{ $json.created_at }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_listing",
+              "displayName": "current_listing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_title",
+              "displayName": "current_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_bullets",
+              "displayName": "current_bullets",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_description",
+              "displayName": "current_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "optimized_listing",
+              "displayName": "optimized_listing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "optimized_title",
+              "displayName": "optimized_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "optimized_description",
+              "displayName": "optimized_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1140,
+        360
+      ],
+      "id": "c0489381-7657-4749-896e-3932f458e64b",
+      "name": "ranking_datadive_asin_rank_summaries1",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DataDive API_niches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DataDive API_niches": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "keywords": {
+      "main": [
+        [
+          {
+            "node": "relevancy > 0.4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "rank-radars": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "rank_radars1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "rank_radars",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replace Me1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "rank-radarsid": {
+      "main": [
+        [
+          {
+            "node": "ranks_radarsID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "roots": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "competitors": {
+      "main": [
+        [
+          {
+            "node": "competitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ranking_juices": {
+      "main": [
+        [
+          {
+            "node": "ranking_juices1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "keywords",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ranking_juices",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "competitors",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "roots",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "rank-radars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "rank-radarsid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ranking_juices1": {
+      "main": [
+        [
+          {
+            "node": "ranking_summaries",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Competitor Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Competitor Listings": {
+      "main": [
+        [
+          {
+            "node": "amazon_asin_rank_juice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ranking_summaries": {
+      "main": [
+        [
+          {
+            "node": "ranking_datadive_asin_rank_summaries1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "add function",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add function": {
+      "main": [
+        [
+          {
+            "node": "match fillter nicheid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "match fillter nicheid": {
+      "main": [
+        [
+          {
+            "node": "fillter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fillter": {
+      "main": [
+        [
+          {
+            "node": "recent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "competitor": {
+      "main": [
+        [
+          {
+            "node": "nicheID_competitors",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "nicheid_joindata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Filter2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "amazon_datadive_roots_keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "relevancy > 0.4": {
+      "main": [
+        [
+          {
+            "node": "amazon_keywords",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "keyword_asin_ranks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ranks_radarsID": {
+      "main": [
+        [
+          {
+            "node": "recent_ranks_radarsID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recent_ranks_radarsID": {
+      "main": [
+        [
+          {
+            "node": "amazon_datadive_ranks_radarsID1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "rank_radars1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "nicheID_competitors": {
+      "main": [
+        [
+          {
+            "node": "amazon_datadive_nicheid_competitors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "nicheid_joindata": {
+      "main": [
+        [
+          {
+            "node": "amazon_datadive_niche_info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "amazon_keywords": {
+      "main": [
+        [
+          {
+            "node": "amazon_datadive_keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "keyword_asin_ranks": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "every days at 8 PM": {
+      "main": [
+        [
+          {
+            "node": "DataDive API_niches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "amazon_asin_rank_juice": {
+      "main": [
+        []
+      ]
+    },
+    "amazon_datadive_nicheid_competitors": {
+      "main": [
+        []
+      ]
+    },
+    "amazon_datadive_roots_keywords": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "amazon_datadive_ranks_radarsID1": {
+      "main": [
+        []
+      ]
+    },
+    "ranking_datadive_asin_rank_summaries1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "7RmcXowpk7YfIH7I"
+  },
+  "versionId": "f4baac6d-1e32-4993-a69f-2f56204d1465",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "23c4220a8a16f4c4c39844646b2207fce96613870fac4ee04df27664d46c68a7"
+  },
+  "id": "KfcOVt1FATbrSzRd",
+  "tags": []
+}

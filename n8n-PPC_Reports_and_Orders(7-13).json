@@ -1,0 +1,4203 @@
+{
+  "name": "PPC Reports and Orders",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                4,
+                0
+              ],
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        320
+      ],
+      "id": "5ac8e735-d14e-4ec5-83c8-973c7355ab9b",
+      "name": "every day 1th run"
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "https://api.amazon.com/auth/o2/token",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "name": "refresh_token",
+              "value": "={{$env.SPAPI_REFRESH_TOKEN}}"
+            },
+            {
+              "name": "client_id",
+              "value": "={{$env.SPAPI_CLIENT_ID}}"
+            },
+            {
+              "name": "client_secret",
+              "value": "={{$env.SPAPI_CLIENT_SECRET}}"
+            }
+          ]
+        },
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded;charset=UTF-8"
+            }
+          ]
+        }
+      },
+      "name": "Get LWA Access Token1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        700,
+        320
+      ],
+      "id": "8c804e4b-51a0-45ed-a41d-5b03bf38142c",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8950e866-7a95-4f07-bf31-5dbdc5f0c126",
+              "name": "accessToken",
+              "value": "={{$json[\"access_token\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        520
+      ],
+      "id": "7ff56059-fa83-46fd-b97f-5d1751d42d41",
+      "name": "Store Access Token1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\nconst yesterday = new Date(now.getTime() - 24*60*60*1000);\n\nyesterday.setDate(yesterday.getDate() - 1);\n\n// Format date to ISO8601 with UTC Z notation\nfunction formatDate(date) {\n  return date.toISOString().split('.')[0] + 'Z';\n}\n\nconst startDate = formatDate(new Date(Date.UTC(\n  yesterday.getUTCFullYear(),\n  yesterday.getUTCMonth(),\n  yesterday.getUTCDate(), 0, 0, 0)));\n\nconst endDate = formatDate(new Date(Date.UTC(\n  now.getUTCFullYear(),\n  now.getUTCMonth(),\n  now.getUTCDate(), 0, 0, 0)));\n\nconst amzDate = now.toISOString().replace(/[:-]|\\.\\d{3}/g, '').slice(0,15) + 'Z';\n\nreturn [{\n  dataStartTime: yesterday.toISOString(),\n  dataEndTime:   now.toISOString(),\n  interval: `${startDate}--${endDate}`,    \n  xAmzDate: amzDate\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        320
+      ],
+      "id": "e51018b2-ec23-45d7-bf9c-c535acf7d080",
+      "name": "Calculate Report Window1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "864a525c-f028-4fe2-a17f-0a881950a6e5",
+              "leftValue": "={{ $('Request orders1').item.json.payload.NextToken }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2140,
+        940
+      ],
+      "id": "57c8dcb3-4d5c-4246-aa7c-e6af3282213d",
+      "name": "Check next token1"
+    },
+    {
+      "parameters": {
+        "url": "=https://sellingpartnerapi-na.amazon.com/orders/v0/orders/{{ $json.AmazonOrderId }}/orderItems",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get LWA Access Token1').item.json.access_token }}"
+            },
+            {
+              "name": "x-amz-access-token",
+              "value": "={{ $('Store Access Token1').item.json.accessToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        760
+      ],
+      "id": "2700d9d2-30c8-4d29-a444-8821ca3a4081",
+      "name": "Request Orders (NextToken)1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const orders = $json.payload.Orders;\nreturn orders.map(order => {\n  return {\n    json: order\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        920
+      ],
+      "id": "e0509fc0-47e8-47af-8f7c-0124fd98a2f7",
+      "name": "All Orders1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "42c307e1-f980-4cd8-8fe3-773a0e9b1392",
+              "name": "AmazonOrderId",
+              "value": "={{ $json.AmazonOrderId }}",
+              "type": "string"
+            },
+            {
+              "id": "7cd01297-3a64-4711-a46f-ab58c58c95e0",
+              "name": "OrderStatus",
+              "value": "={{ $json.OrderStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "a24507b4-03d5-4e15-90cc-a8351735823c",
+              "name": "ByerInfo",
+              "value": "={{ $json.BuyerInfo.BuyerEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "a5e22cd2-2515-4c98-a447-9db6ab9587ba",
+              "name": "NumberOfltemsShipped",
+              "value": "={{ $json.NumberOfItemsShipped }}",
+              "type": "string"
+            },
+            {
+              "id": "8d0a517c-4d36-4824-9128-3857d8ed6ebe",
+              "name": "FulfillmentChannel",
+              "value": "={{ $json.FulfillmentChannel }}",
+              "type": "string"
+            },
+            {
+              "id": "8fb42fcd-1af4-48ab-a6b1-ac75c4f8b43c",
+              "name": "MarketplaceId",
+              "value": "={{ $json.MarketplaceId }}",
+              "type": "string"
+            },
+            {
+              "id": "3cc5750e-4b71-4a3d-a6e9-f6ec9f257fbd",
+              "name": "ShippingAddress",
+              "value": "={{ $json.ShippingAddress.City }}, {{ $json.ShippingAddress.StateOrRegion }}, {{ $json.ShippingAddress.PostalCode }}, {{ $json.ShippingAddress.CountryCode }}",
+              "type": "string"
+            },
+            {
+              "id": "7b03182b-5ee4-47bf-84c2-2a3c0f954f7f",
+              "name": "SellerOrderId",
+              "value": "={{ $json.SellerOrderId }}",
+              "type": "string"
+            },
+            {
+              "id": "9bee9648-9939-4d48-bd84-a43f104e94cf",
+              "name": "OrderTotal",
+              "value": "={{ $json.OrderTotal.Amount }}, {{ $json.OrderTotal.CurrencyCode }}",
+              "type": "string"
+            },
+            {
+              "id": "f8fa8cc2-a3b9-473e-8a92-5166cd8a6981",
+              "name": "ShipmentServiceLevelCategory",
+              "value": "={{ $json.ShipmentServiceLevelCategory }}",
+              "type": "string"
+            },
+            {
+              "id": "784f110f-f44a-4d1a-a3bc-eeda1ff92282",
+              "name": "EarliestShipDate",
+              "value": "={{ $json.EarliestShipDate }}",
+              "type": "string"
+            },
+            {
+              "id": "e60211ba-bea1-4682-946e-7f7d7049efce",
+              "name": "LatestShipDate",
+              "value": "={{ $json.LatestShipDate }}",
+              "type": "string"
+            },
+            {
+              "id": "5e618522-839b-4f96-b77c-13c20c7b75a1",
+              "name": "PurchaseDate",
+              "value": "={{ $json.PurchaseDate }}",
+              "type": "string"
+            },
+            {
+              "id": "551a9ba8-ba4f-4c99-9bd3-6f715348b588",
+              "name": "LastUpdateDate",
+              "value": "={{ $json.LastUpdateDate }}",
+              "type": "string"
+            },
+            {
+              "id": "1b56eded-3f9d-4505-91e9-ac9cc7c8e9b8",
+              "name": "NextToken",
+              "value": "={{ $('Request orders1').item.json.payload.NextToken }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1960,
+        740
+      ],
+      "id": "95f87e18-e1bd-4f59-9ab4-7141b33bd8b6",
+      "name": "Filter Orders1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18c62eea-f067-4a60-a3e2-9b8b9103992b",
+              "name": "AmazonOrderId",
+              "value": "={{ $('All Orders1').item.json.AmazonOrderId }}",
+              "type": "string"
+            },
+            {
+              "id": "843ef3be-2593-4c82-ba6a-630cd843715e",
+              "name": "OrderItemId",
+              "value": "={{ $json.payload.OrderItems[0].OrderItemId }}",
+              "type": "string"
+            },
+            {
+              "id": "34c9c44c-2a3d-40a4-803c-a8a01de2a0a1",
+              "name": "ASIN",
+              "value": "={{ $json.payload.OrderItems[0].ASIN }}",
+              "type": "string"
+            },
+            {
+              "id": "94fa4802-32bf-4671-b4a5-433a4dc852ab",
+              "name": "SellerSKU",
+              "value": "={{ $json.payload.OrderItems[0].SellerSKU }}",
+              "type": "string"
+            },
+            {
+              "id": "1772ce58-d85f-43eb-9d80-9e1b605c8d46",
+              "name": "Title",
+              "value": "={{ $json.payload.OrderItems[0].Title }}",
+              "type": "string"
+            },
+            {
+              "id": "e5c84327-861b-4751-b856-c64d3d4bb751",
+              "name": "QuantityOrdered",
+              "value": "={{ $json.payload.OrderItems[0].QuantityOrdered }}",
+              "type": "string"
+            },
+            {
+              "id": "dca6c891-9a94-4d0a-a11f-ef3c1f8750cc",
+              "name": "ItemPrice",
+              "value": "={{ $json.payload.OrderItems[0].ItemPrice.Amount }}",
+              "type": "string"
+            },
+            {
+              "id": "99950d73-8337-40ed-8f33-aefc580d21ea",
+              "name": "CurrencyCode",
+              "value": "={{ $json.payload.OrderItems[0].ItemPrice.CurrencyCode }}",
+              "type": "string"
+            },
+            {
+              "id": "25528224-c8fc-4bfa-927a-e5174db6d0f8",
+              "name": "OrderStatus",
+              "value": "={{ $('Filter Orders1').item.json.OrderStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "b51e4fa4-5909-4dd0-886d-86b84d27f43c",
+              "name": "BuyerInfo",
+              "value": "={{ $('Filter Orders1').item.json.ByerInfo }}",
+              "type": "string"
+            },
+            {
+              "id": "37d2e6d9-302f-403d-af33-cbfb77b7d1d1",
+              "name": "FulfillmentChannel",
+              "value": "={{ $('Filter Orders1').item.json.FulfillmentChannel }}",
+              "type": "string"
+            },
+            {
+              "id": "be020fea-d96c-4bea-a444-1ac450bc3726",
+              "name": "MarketplaceId",
+              "value": "={{ $('Filter Orders1').item.json.MarketplaceId }}",
+              "type": "string"
+            },
+            {
+              "id": "0c98f3a4-4e9e-4286-82cc-e9d851885993",
+              "name": "ShippingAddress",
+              "value": "={{ $('Filter Orders1').item.json.ShippingAddress }}",
+              "type": "string"
+            },
+            {
+              "id": "27b11e39-847d-49e3-a87b-c4e6dc6fef07",
+              "name": "SellerOrderId",
+              "value": "={{ $('Filter Orders1').item.json.SellerOrderId }}",
+              "type": "string"
+            },
+            {
+              "id": "b2632ecd-a68c-4049-8178-6220b983cc9c",
+              "name": "OrderTotal",
+              "value": "={{ $('Filter Orders1').item.json.OrderTotal }}",
+              "type": "string"
+            },
+            {
+              "id": "ccd5495d-308b-43d0-8039-8265e5f977b9",
+              "name": "ShipmentServiceLevelCategory",
+              "value": "={{ $('Filter Orders1').item.json.ShipmentServiceLevelCategory }}",
+              "type": "string"
+            },
+            {
+              "id": "5560155b-523a-42e6-ba46-1b823516091d",
+              "name": "EarliestShipDate",
+              "value": "={{ $('Filter Orders1').item.json.EarliestShipDate }}",
+              "type": "string"
+            },
+            {
+              "id": "f81342f8-a75a-4384-b69e-c745f471a66c",
+              "name": "LatestShipDate",
+              "value": "={{ $('Filter Orders1').item.json.LatestShipDate }}",
+              "type": "string"
+            },
+            {
+              "id": "94f0f31e-d492-49ac-be22-48d0436f16c3",
+              "name": "PurchaseDate",
+              "value": "={{ $('Filter Orders1').item.json.PurchaseDate }}",
+              "type": "string"
+            },
+            {
+              "id": "2f500143-a26c-4585-b8a5-45218733192d",
+              "name": "LastUpdateDate",
+              "value": "={{ $('Filter Orders1').item.json.LastUpdateDate }}",
+              "type": "string"
+            },
+            {
+              "id": "483d1d1b-5a89-4e54-8cd6-1dd64e9f0504",
+              "name": "ItemTax",
+              "value": "={{ $json.payload.OrderItems[0].ItemTax.Amount }}, {{ $json.payload.OrderItems[0].ItemTax.CurrencyCode }}",
+              "type": "string"
+            },
+            {
+              "id": "1ab15a03-ed10-401c-a91c-d43860e9733b",
+              "name": "QuantityShipped",
+              "value": "={{ $json.payload.OrderItems[0].QuantityShipped }}",
+              "type": "string"
+            },
+            {
+              "id": "6d61e838-8679-46ee-bac1-a60f9c860dc1",
+              "name": "ProductInfo_NumberOfItems",
+              "value": "={{ $json.payload.OrderItems[0].ProductInfo.NumberOfItems }}",
+              "type": "string"
+            },
+            {
+              "id": "6b367439-53af-47a4-8458-263b991a5881",
+              "name": "PriceDesignation",
+              "value": "={{ $json.payload.OrderItems[0].PriceDesignation || \"none\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3520,
+        620
+      ],
+      "id": "828aae71-a50b-43c5-9480-632e378d3a59",
+      "name": "Save Orders1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "518bed05-4944-4e7b-8d77-3c60827cbef4",
+              "leftValue": "={{ $('Store Access Token1').item.json.accessToken }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        520
+      ],
+      "id": "1f0c1567-bb25-4a23-92a7-96213ca19127",
+      "name": "No token_render1"
+    },
+    {
+      "parameters": {
+        "url": "https://sellingpartnerapi-na.amazon.com/orders/v0/orders",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "MarketplaceIds",
+              "value": "ATVPDKIKX0DER"
+            },
+            {
+              "name": "CreatedAfter",
+              "value": "={{ $json.dataStartTime }}"
+            },
+            {
+              "name": "MaxResultsPerPage",
+              "value": "10"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get LWA Access Token1').item.json.access_token }}"
+            },
+            {
+              "name": "x-amz-access-token",
+              "value": "={{ $('Store Access Token1').item.json.accessToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        740
+      ],
+      "id": "fe1cc9d4-fa82-4194-8959-d2e2193d86e6",
+      "name": "Request orders1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8364b156-16fa-4c92-aa0e-4b0e2bdd6ea2",
+              "leftValue": "={{ $('Request reportID1').item.json.reportId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        300
+      ],
+      "id": "0f9fbd58-17ee-4f26-a90c-34df2df8525e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": 80
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2620,
+        320
+      ],
+      "id": "1715494f-0ac1-4de6-8b35-37cc89beab10",
+      "name": "Wait1",
+      "webhookId": "60a7207b-c035-4cb1-90fe-70c87952f17d"
+    },
+    {
+      "parameters": {
+        "url": "=https://sellingpartnerapi-na.amazon.com/reports/2021-06-30/documents/{{ $json.reportDocumentId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get LWA Access Token1').item.json.access_token }}"
+            },
+            {
+              "name": "x-amz-access-token",
+              "value": "={{ $('Store Access Token1').item.json.accessToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-amz-date",
+              "value": "{{$now.toISOString().split('.')[0]}}Z"
+            },
+            {
+              "name": "host",
+              "value": "sellingpartnerapi-na.amazon.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2620,
+        20
+      ],
+      "id": "f46b0abf-5818-4fde-b2d0-a3b71c6419b1",
+      "name": "Request get DocumentURL",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://sellingpartnerapi-na.amazon.com/reports/2021-06-30/reports/{{$json.reportId}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get LWA Access Token1').item.json.access_token }}"
+            },
+            {
+              "name": "x-amz-access-token",
+              "value": "={{ $('Store Access Token1').item.json.accessToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-amz-date",
+              "value": "{{$now.toISOString().split('.')[0]}}Z"
+            },
+            {
+              "name": "host",
+              "value": "sellingpartnerapi-na.amazon.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2180,
+        140
+      ],
+      "id": "cf7aa145-3d27-42fa-94c8-d221ca47f551",
+      "name": "Request reportDocumentId"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ec55dbc9-1a2e-4402-929c-8c6571d957a2",
+              "leftValue": "={{ $json.processingStatus }}",
+              "rightValue": "DONE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2380,
+        140
+      ],
+      "id": "558456b5-3401-4711-99be-e25390bc4676",
+      "name": "processingStatus=done"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        160
+      ],
+      "id": "cfe3530d-e6fe-4588-b72a-744941a5a77e",
+      "name": "Request reportID3",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "# This workflow is PPC_Reports and Orders.\n\nReports are submitted once a week. Reports are designed to be submitted every Friday at 6pm.\n\n",
+        "width": 1000,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "id": "f64122e0-a81c-4a98-ab67-8354e49588cd",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1740,
+        140
+      ],
+      "id": "ddbbbe9d-b6f7-4a80-ab9e-c38ef85d9e70",
+      "name": "Wait2",
+      "webhookId": "8c900568-70d4-4166-b04c-6718804414dc"
+    },
+    {
+      "parameters": {
+        "url": "=https://sellingpartnerapi-na.amazon.com/catalog/2020-12-01/items/{{ $json.payload.OrderItems[0].ASIN }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "marketplaceIds",
+              "value": "={{ $('Filter Orders1').item.json.MarketplaceId }}"
+            },
+            {
+              "name": "includedData",
+              "value": "summaries, attributes, images, identifiers, productTypes, salesRanks, variations"
+            },
+            {
+              "name": "interval",
+              "value": "={{ $('Calculate Report Window1').item.json.interval }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get LWA Access Token1').item.json.access_token }}"
+            },
+            {
+              "name": "x-amz-access-token",
+              "value": "={{ $('Store Access Token1').item.json.accessToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "host",
+              "value": "sellingpartnerapi-na.amazon.com"
+            },
+            {
+              "name": "x-amz-date",
+              "value": "={{ $('Calculate Report Window1').item.json.xAmzDate }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3340,
+        1320
+      ],
+      "id": "1967e20c-682c-43a9-b297-3646db1bc2ee",
+      "name": "Products_catelogItem1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://sellingpartnerapi-na.amazon.com/catalog/2022-04-01/items/{{ $json.payload.OrderItems[0].ASIN }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "marketplaceIds",
+              "value": "={{ $('Filter Orders1').item.json.MarketplaceId }}"
+            },
+            {
+              "name": "includedData",
+              "value": "summaries, attributes, images, identifiers, dimensions, classifications, productTypes, salesRanks, relationships"
+            },
+            {
+              "name": "interval",
+              "value": "={{ $('Calculate Report Window1').item.json.interval }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get LWA Access Token1').item.json.access_token }}"
+            },
+            {
+              "name": "x-amz-access-token",
+              "value": "={{ $('Store Access Token1').item.json.accessToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "host",
+              "value": "sellingpartnerapi-na.amazon.com"
+            },
+            {
+              "name": "x-amz-date",
+              "value": "={{ $('Calculate Report Window1').item.json.xAmzDate }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3340,
+        840
+      ],
+      "id": "d989eec4-c390-4468-988d-a3b30605d09a",
+      "name": "Products_catelogItem2",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://sellingpartnerapi-na.amazon.com/sales/v1/orderMetrics",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "granularity",
+              "value": "Day"
+            },
+            {
+              "name": "interval",
+              "value": "={{ $('Calculate Report Window1').item.json.interval }}"
+            },
+            {
+              "name": "marketplaceIds",
+              "value": "={{ $('Filter Orders1').item.json.MarketplaceId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get LWA Access Token1').item.json.access_token }}"
+            },
+            {
+              "name": "x-amz-access-token",
+              "value": "={{ $('Store Access Token1').item.json.accessToken }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "host",
+              "value": "sellingpartnerapi-na.amazon.com"
+            },
+            {
+              "name": "x-amz-date",
+              "value": "={{ $('Calculate Report Window1').item.json.xAmzDate }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3340,
+        1080
+      ],
+      "id": "01c2af1b-1959-4d1c-ad77-02d268b80b8b",
+      "name": "Sales get orders_metrics",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c5c487ae-e273-4639-9adb-55b8f0fcfbb4",
+              "name": "asin",
+              "value": "={{ $json.asin }}",
+              "type": "string"
+            },
+            {
+              "id": "756b4a29-7806-402c-8e1c-3bb7f92796d8",
+              "name": "=attributes.bullet_point[0].value",
+              "value": "={{ $json.attributes.bullet_point[0].value || \"none\"}}",
+              "type": "string"
+            },
+            {
+              "id": "5017c97f-0c69-4d01-8c8e-11fc2d9fd24b",
+              "name": "attributes.scent[0].value",
+              "value": "={{ $json.attributes.scent[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "07fa9762-5cc6-4ca0-a68d-9beae43ac1ea",
+              "name": "attributes.product_description[0].value",
+              "value": "={{ $json.attributes.product_description[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "e89f7736-d353-402b-bb28-2a6f7fd14e10",
+              "name": "attributes.brand[0].value",
+              "value": "={{ $json.attributes.brand[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "22f16b88-2163-4ad1-afde-203321545068",
+              "name": "attributes.unspsc_code[0].value",
+              "value": "={{ $json.attributes.unspsc_code[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "74865e60-2226-4715-b4cb-cc347855cedb",
+              "name": "attributes.item_form[0].value",
+              "value": "={{ $json.attributes.item_form[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "b752cc2b-8599-4b92-91c2-532a1481c585",
+              "name": "attributes.size[0].value",
+              "value": "={{ $json.attributes.size[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "eb57ed9b-61a9-4c28-88b8-f7005c5fd8e7",
+              "name": "attributes.manufacturer[0].value",
+              "value": "={{ $json.attributes.manufacturer[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "bf74c556-47f2-49bc-904e-c1432a8250d9",
+              "name": "attributes.item_name[0].value",
+              "value": "={{ $json.attributes.item_name[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "8c4774d0-232a-4184-bd0a-fd580f678c2c",
+              "name": "attributes.list_price[0].value",
+              "value": "={{ $json.attributes.list_price[0].value }}",
+              "type": "number"
+            },
+            {
+              "id": "d440d1cd-ac17-487a-9871-0b87e3faf377",
+              "name": "attributes.product_site_launch_date[0].value",
+              "value": "={{ $json.attributes.product_site_launch_date[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "8aa0f184-b5a4-4e0f-9979-e5eca64cb91b",
+              "name": "attributes.product_expiration_type[0].value",
+              "value": "={{ $json.attributes.product_expiration_type[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "42442cf4-1ae7-4e09-9735-dc62cb8f9476",
+              "name": "attributes.item_type_keyword[0].value",
+              "value": "={{ $json.attributes.item_type_keyword[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "1dfe6645-7373-421e-9ff8-0eee92095322",
+              "name": "attributes.number_of_items[0].value",
+              "value": "={{ $json.attributes.number_of_items[0].value }}",
+              "type": "number"
+            },
+            {
+              "id": "ae857058-fae1-4180-820a-834aa6b66464",
+              "name": "attributes.fc_shelf_life",
+              "value": "={{ $json.attributes.fc_shelf_life }}",
+              "type": "array"
+            },
+            {
+              "id": "45bbdffe-b506-4f40-bc95-4da932155a99",
+              "name": "classifications",
+              "value": "={{ $json.classifications }}",
+              "type": "array"
+            },
+            {
+              "id": "32ea87a5-dbc8-489e-bd71-d5cbe773659f",
+              "name": "dimensions",
+              "value": "={{ $json.dimensions }}",
+              "type": "array"
+            },
+            {
+              "id": "92c2ec1b-a1fb-445b-a53a-bc5d7696815c",
+              "name": "images",
+              "value": "={{ $json.images }}",
+              "type": "array"
+            },
+            {
+              "id": "7f7d4901-ed0e-4204-ae3a-a6e4fba7589d",
+              "name": "relationships",
+              "value": "={{ $json.relationships }}",
+              "type": "array"
+            },
+            {
+              "id": "b2a44015-f3cf-44a5-bb77-8e98850a58a6",
+              "name": "attributes.item_package_dimensions[0]",
+              "value": "={{ $json.attributes.item_package_dimensions[0] }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3560,
+        840
+      ],
+      "id": "59348991-eaa0-4102-af1b-a89aff1bdff2",
+      "name": "catelog_item1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39800abb-d5ea-49ba-9ff4-22085cf8c620",
+              "name": "asin",
+              "value": "={{ $json.asin }}",
+              "type": "string"
+            },
+            {
+              "id": "563aca62-66c7-4b33-a9a8-6b21614820a8",
+              "name": "attributes.bullet_point[0].value",
+              "value": "={{ $json.attributes.bullet_point[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "6b142939-94fc-4659-981a-e6ee634bc611",
+              "name": "attributes.bullet_point[1].value",
+              "value": "={{ $json.attributes.bullet_point[1].value }}",
+              "type": "string"
+            },
+            {
+              "id": "a0ba15dc-67e3-4ab3-acb1-c90e8bbbdd82",
+              "name": "attributes.bullet_point[2].value",
+              "value": "={{ $json.attributes.bullet_point[2].value }}",
+              "type": "string"
+            },
+            {
+              "id": "227f98c6-87b4-4cc3-a8aa-d450488aa855",
+              "name": "attributes.bullet_point[3].value",
+              "value": "={{ $json.attributes.bullet_point[3].value }}",
+              "type": "string"
+            },
+            {
+              "id": "a7672023-7f27-4b9e-b25f-4ac6ab39a2e0",
+              "name": "attributes.bullet_point[4]",
+              "value": "={{ $json.attributes.bullet_point[4] }}",
+              "type": "object"
+            },
+            {
+              "id": "7b072c82-c7b9-48c1-a29c-6fef2a5ef93a",
+              "name": "attributes.product_description[0].value",
+              "value": "={{ $json.attributes.product_description[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "1d3916b2-15be-4011-a8d9-92b051b207cb",
+              "name": "attributes.brand[0]",
+              "value": "={{ $json.attributes.brand[0] }}",
+              "type": "object"
+            },
+            {
+              "id": "477362da-dc8e-40d4-a993-ba61b50a930c",
+              "name": "attributes.unspsc_code[0].value",
+              "value": "={{ $json.attributes.unspsc_code[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "5007413b-492d-41bb-9dc7-e551f8925268",
+              "name": "attributes.is_expiration_dated_product",
+              "value": "={{ $json.attributes.is_expiration_dated_product }}",
+              "type": "array"
+            },
+            {
+              "id": "ace0d208-742e-417e-a62b-9eb89aaa6942",
+              "name": "attributes.item_form[0].value",
+              "value": "={{ $json.attributes.item_form[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "545e7669-4353-4850-9111-10cf4b750bf3",
+              "name": "attributes.item_package_dimensions[0]",
+              "value": "={{ $json.attributes.item_package_dimensions[0] }}",
+              "type": "object"
+            },
+            {
+              "id": "c4985323-6330-4b07-9e5c-be63a48f0c27",
+              "name": "attributes.size[0].value",
+              "value": "={{ $json.attributes.size[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "be204381-9a12-43ca-8fa4-018fe97818fc",
+              "name": "attributes.supplier_declared_dg_hz_regulation[0].value",
+              "value": "={{ $json.attributes.supplier_declared_dg_hz_regulation[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "71e4c6fa-9f1a-40b8-b785-836d29ca28f4",
+              "name": "attributes.item_name[0].value",
+              "value": "={{ $json.attributes.item_name[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "561f900e-0bf9-44a3-99af-0f88b465f570",
+              "name": "attributes.list_price[0].value",
+              "value": "={{ $json.attributes.list_price[0].value }}",
+              "type": "number"
+            },
+            {
+              "id": "1273ed76-2d4a-4fd4-ad42-e4cdf08bb621",
+              "name": "attributes.item_type_keyword[0].value",
+              "value": "={{ $json.attributes.item_type_keyword[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "3312ceca-93b8-4d1e-a308-814f5313eabe",
+              "name": "productTypes[0]",
+              "value": "={{ $json.productTypes[0] }}",
+              "type": "object"
+            },
+            {
+              "id": "7e2f89bf-4554-42a6-bba7-71a6e4ffcbdb",
+              "name": "ranks[0].ranks",
+              "value": "={{ $json.ranks[0].ranks }}",
+              "type": "array"
+            },
+            {
+              "id": "d53980f2-ef8a-4ba2-b9e2-13926388eaf0",
+              "name": "salesRanks",
+              "value": "={{ $json.salesRanks }}",
+              "type": "array"
+            },
+            {
+              "id": "d9ca20bb-a88f-4ca8-bd22-1bb27ac47a58",
+              "name": "summaries",
+              "value": "={{ $json.summaries }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3560,
+        1320
+      ],
+      "id": "c2f8a05a-cac9-4783-bc5c-5ffac900c91c",
+      "name": "catelog_item"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Corrected Function node code\nconst orders = items[0].json.payload;\n\norders.sort((a, b) => {\n  const aDate = new Date(a.interval.split('--')[0]);\n  const bDate = new Date(b.interval.split('--')[0]);\n  return bDate - aDate;\n});\n\nreturn [{ json: orders[0] }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3560,
+        1080
+      ],
+      "id": "2adaf3d3-7225-4ec2-b785-324d55574c0b",
+      "name": "order_metrics"
+    },
+    {
+      "parameters": {
+        "jsCode": "return  $('catelog_item1').all().map(item=> {\n  const a = item.json; \n\n  return {\n    json: { \n      asin: a.asin || null,\n      title: a.attributes?.item_name?.[0]?.value || null,\n      brand: a.attributes?.brand?.[0]?.value || null,\n      product_description: a.attributes?.product_description?.[0]?.value || null,\n      bullet_points: a.attributes?.bullet_point?.map(b => b.value) || [],\n      scent: a.attributes?.scent?.[0]?.value || null,\n      item_form: a.attributes?.item_form?.[0]?.value || null,\n      size: a.attributes?.size?.[0]?.value || null,\n      manufacturer: a.attributes?.manufacturer?.[0]?.value || null,\n      list_price: a.attributes?.list_price?.[0]?.value || null,\n      launch_date: a.attributes?.product_site_launch_date?.[0]?.value || null,\n      expiration_note: a.attributes?.product_expiration_type?.[0]?.value || null,\n      item_type_keyword: a.attributes?.item_type_keyword?.[0]?.value || null,\n      number_of_items: a.attributes?.number_of_items?.[0]?.value || null,\n      shelf_life: a.attributes?.fc_shelf_life?.[0]?.value || null,\n      \n      item_length: a.dimensions?.[0]?.item?.length?.value || null,\n      item_width: a.dimensions?.[0]?.item?.width?.value || null,\n      item_height: a.dimensions?.[0]?.item?.height?.value || null,\n      item_weight: a.dimensions?.[0]?.item?.weight?.value || null,\n      package_length: a.dimensions?.[0]?.package?.length?.value || null,\n      package_width: a.dimensions?.[0]?.package?.width?.value || null,\n      package_height: a.dimensions?.[0]?.package?.height?.value || null,\n      package_weight: a.dimensions?.[0]?.package?.weight?.value || null,\n      image_links: a.images?.[0]?.images?.map(img => img.link) || [],\n      parent_asin: a.relationships?.[0]?.relationships?.[0]?.parentAsins?.[0] || null,\n      variation_theme: a.relationships?.[0]?.relationships?.[0]?.variationTheme?.attributes?.[0] || null,\n    }\n  };\n}) \n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3780,
+        840
+      ],
+      "id": "f91a003a-501c-4a6f-8e6c-08df39a47174",
+      "name": "catalog_item2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = [];\nconst inputData = $input.all();\n\nfor (const entry of inputData) {\n  const product = entry.json;\n  const attr = product.attributes || {};\n  const summary = (product.summaries && product.summaries[0]) || {};\n  const productType = product.productTypes?.[0]?.productType || null;\n  const rank = product.salesRanks?.[0]?.ranks?.[0] || {};\n  const brand = attr.brand?.[0]?.value || null;\n\n  items.push({\n    json: {\n      asin: product.asin,\n      product_description: attr.product_description?.[0]?.value || null,\n      brand: brand,\n      item_form: attr.item_form?.[0]?.value || null,\n      item_package_length_cm: attr.item_package_dimensions?.[0]?.length?.value || null,\n      item_package_width_cm: attr.item_package_dimensions?.[0]?.width?.value || null,\n      item_package_height_cm: attr.item_package_dimensions?.[0]?.height?.value || null,\n      size: attr.size?.[0]?.value || null,\n      item_name: attr.item_name?.[0]?.value || null,\n      list_price: attr.list_price?.[0]?.value || null,\n      product_type: productType,\n      sales_rank_title: rank.title || null,\n      sales_rank_value: rank.rank || null,\n      summary_item_name: summary.itemName || null,\n      summary_brand_name: summary.brandName || null,\n      summary_browse_node: summary.browseNode || null,\n      summary_manufacturer: summary.manufacturer || null,\n      summary_size_name: summary.sizeName || null,\n      summary_style_name: summary.styleName || null,\n    }\n  });\n}\n\nreturn items;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3780,
+        1320
+      ],
+      "id": "28f6e7c3-dd18-4249-8234-9b8b247c0c34",
+      "name": "catalog_items1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2560,
+        760
+      ],
+      "id": "e5a41138-7dbd-4a8c-8cff-1daff287911d",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me1",
+      "typeVersion": 1,
+      "position": [
+        2760,
+        920
+      ],
+      "id": "4660e49d-b4c9-45c5-a352-3bbabe1b860f"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2940,
+        960
+      ],
+      "id": "ca943829-d35f-4d41-8412-a87b4f9db5c5",
+      "name": "Wait3",
+      "webhookId": "3c906928-8d9c-4c06-a8ba-b9e9e00bdd44"
+    },
+    {
+      "parameters": {
+        "content": "# Get reports\nGet reportsid, and get reportsURL, and file ",
+        "height": 500,
+        "width": 2500
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        0
+      ],
+      "id": "edfe91af-40fa-4b6a-a2b3-072283153147",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Get orders\n## get next token and error logic",
+        "height": 500,
+        "width": 1520,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        620
+      ],
+      "id": "65c0a832-d0d9-41ac-bce0-be70e79e701c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Get access token and error logic\n\nReports are submitted once a week. Reports are designed to be submitted every Friday at 6pm.\n\n",
+        "height": 540,
+        "width": 1000,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        160
+      ],
+      "id": "9701b2e3-db19-4830-a027-0d1da5b768b2",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "# Get orders\n",
+        "height": 220,
+        "width": 1340,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3140,
+        540
+      ],
+      "id": "221ab4d0-6846-4903-9020-2b75669b483e",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Get orders catalogy\n",
+        "height": 220,
+        "width": 1340,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3140,
+        780
+      ],
+      "id": "8c480b41-32b5-4cde-950e-4ff4f15d2590",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "# Get orders metrics\n",
+        "height": 220,
+        "width": 1340,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3140,
+        1020
+      ],
+      "id": "1cc9a1bf-65e5-4b77-800e-29ed62b2bb87",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "# Get Products\n",
+        "height": 220,
+        "width": 1340,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3140,
+        1260
+      ],
+      "id": "3d5fe4d5-a61e-416e-b5b6-325ad8812ea1",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_orders_products",
+          "mode": "list",
+          "cachedResultName": "amazon_orders_products"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asin": "={{ $json.asin }}",
+            "brand": "={{ $json.brand }}",
+            "product_description": "={{ $json.product_description }}",
+            "item_form": "={{ $json.item_form }}",
+            "item_package_length_cm": "={{ $json.item_package_length_cm }}",
+            "item_package_width_cm": "={{ $json.item_package_width_cm }}",
+            "item_package_height_cm": "={{ $json.item_package_height_cm }}",
+            "size": "={{ $json.size }}",
+            "item_name": "={{ $json.item_name }}",
+            "list_price": "={{ $json.list_price }}",
+            "product_type": "={{ $json.product_type }}",
+            "sales_rank_title": "={{ $json.sales_rank_title }}",
+            "sales_rank_value": "={{ $json.sales_rank_value }}",
+            "summary_item_name": "={{ $json.summary_item_name }}",
+            "summary_brand_name": "={{ $json.summary_brand_name }}",
+            "summary_browse_node": "={{ $json.summary_browse_node }}",
+            "summary_manufacturer": "={{ $json.summary_manufacturer }}",
+            "summary_size_name": "={{ $json.summary_size_name }}",
+            "summary_style_name": "={{ $json.summary_style_name }}",
+            "inserted_at": "2025-06-27T09:57:24"
+          },
+          "matchingColumns": [
+            "asin"
+          ],
+          "schema": [
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_description",
+              "displayName": "product_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_form",
+              "displayName": "item_form",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_package_length_cm",
+              "displayName": "item_package_length_cm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_package_width_cm",
+              "displayName": "item_package_width_cm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_package_height_cm",
+              "displayName": "item_package_height_cm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "size",
+              "displayName": "size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_name",
+              "displayName": "item_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "list_price",
+              "displayName": "list_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "product_type",
+              "displayName": "product_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "sales_rank_title",
+              "displayName": "sales_rank_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "sales_rank_value",
+              "displayName": "sales_rank_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "summary_item_name",
+              "displayName": "summary_item_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "summary_brand_name",
+              "displayName": "summary_brand_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "summary_browse_node",
+              "displayName": "summary_browse_node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "summary_manufacturer",
+              "displayName": "summary_manufacturer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "summary_size_name",
+              "displayName": "summary_size_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "summary_style_name",
+              "displayName": "summary_style_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "inserted_at",
+              "displayName": "inserted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        4020,
+        1320
+      ],
+      "id": "39003a3b-500e-4425-8ba5-e990b8f615bb",
+      "name": "amazon_products",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_orders_catalog_items",
+          "mode": "list",
+          "cachedResultName": "amazon_orders_catalog_items"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "list_price": "={{ $json.list_price }}",
+            "number_of_items": "={{ $json.number_of_items }}",
+            "shelf_life": "={{ $json.shelf_life }}",
+            "package_length": "={{ $json.package_length }}",
+            "package_width": "={{ $json.package_width }}",
+            "package_height": "={{ $json.package_height }}",
+            "package_weight": "={{ $json.package_weight }}",
+            "asin": "={{ $json.asin }}",
+            "title": "={{ $json.title }}",
+            "brand": "={{ $json.brand }}",
+            "product_description": "={{ $json.product_description }}",
+            "bullet_points": "={{ $json.bullet_points }}",
+            "scent": "={{ $json.scent }}",
+            "item_form": "={{ $json.item_form }}",
+            "size": "={{ $json.size }}",
+            "manufacturer": "={{ $json.manufacturer }}",
+            "launch_date": "={{ $json.launch_date }}",
+            "expiration_note": "={{ $json.expiration_note }}",
+            "item_type_keyword": "={{ $json.item_type_keyword }}",
+            "image_links": "={{ $json.image_links }}",
+            "parent_asin": "={{ $json.parent_asin }}",
+            "variation_theme": "={{ $json.variation_theme }}",
+            "item_width": "={{ $json.item_width }}",
+            "item_height": "={{ $json.item_height }}",
+            "item_weight": "={{ $json.item_weight }}",
+            "item_length": "={{ $json.item_length }}"
+          },
+          "matchingColumns": [
+            "asin"
+          ],
+          "schema": [
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "product_description",
+              "displayName": "product_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "bullet_points",
+              "displayName": "bullet_points",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "array",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scent",
+              "displayName": "scent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_form",
+              "displayName": "item_form",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "size",
+              "displayName": "size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "manufacturer",
+              "displayName": "manufacturer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "list_price",
+              "displayName": "list_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "launch_date",
+              "displayName": "launch_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "expiration_note",
+              "displayName": "expiration_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_type_keyword",
+              "displayName": "item_type_keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "number_of_items",
+              "displayName": "number_of_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "shelf_life",
+              "displayName": "shelf_life",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "package_length",
+              "displayName": "package_length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "package_width",
+              "displayName": "package_width",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "package_height",
+              "displayName": "package_height",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "package_weight",
+              "displayName": "package_weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "image_links",
+              "displayName": "image_links",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "array",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "parent_asin",
+              "displayName": "parent_asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "variation_theme",
+              "displayName": "variation_theme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_length",
+              "displayName": "item_length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "item_width",
+              "displayName": "item_width",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "item_height",
+              "displayName": "item_height",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "item_weight",
+              "displayName": "item_weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        4000,
+        840
+      ],
+      "id": "421c13c3-4a49-48f9-8acd-7c5047aeac25",
+      "name": "catalog_items",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_orders_metrics",
+          "mode": "list",
+          "cachedResultName": "amazon_orders_metrics"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "unit_count": "={{ $json.unitCount }}",
+            "order_item_count": "={{ $json.orderItemCount }}",
+            "order_count": "={{ $json.orderCount }}",
+            "average_unit_price": "={{ $json.averageUnitPrice.amount }}",
+            "currency_code": "={{ $json.averageUnitPrice.currencyCode }}",
+            "total_sales": "={{ $json.totalSales.amount }}",
+            "total_sales_currency": "={{ $json.totalSales.currencyCode }}",
+            "interval": "={{ $json.interval }}",
+            "created_at": "2025-07-07T12:51:56"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "unit_count",
+              "displayName": "unit_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_item_count",
+              "displayName": "order_item_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_count",
+              "displayName": "order_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_unit_price",
+              "displayName": "average_unit_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency_code",
+              "displayName": "currency_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_sales",
+              "displayName": "total_sales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_sales_currency",
+              "displayName": "total_sales_currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interval",
+              "displayName": "interval",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3780,
+        1080
+      ],
+      "id": "d81e4902-6529-4f5f-b5b0-14b34aa17cd5",
+      "name": "orders_metrics1",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C092FUDFESW",
+          "mode": "list",
+          "cachedResultName": "n8n-amazon_alert"
+        },
+        "text": "🛒 📝 PPC report && Orders, Orders_metrics, Catalog_items  Update COMPLETE!😀\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2780,
+        660
+      ],
+      "id": "95e14ec3-cc2c-46db-a956-24493ebd88db",
+      "name": "amazon-product",
+      "webhookId": "ab70c28f-2e28-4d7c-aa93-6c62f56dee4b",
+      "executeOnce": true,
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "7OlzJ8tALTCjCBjo",
+          "name": "slacke-auth"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        4040,
+        200
+      ],
+      "id": "ef835ab7-0345-43ba-87a6-0a628f08733b",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0902EAQYDR",
+          "mode": "list",
+          "cachedResultName": "n8n-error_alerta"
+        },
+        "text": "=🤖 Error \n📒 workflow name: {{ $workflow.name }} \n📑error message: {{ $json.execution.error.message }} \n    {{ $json.execution.lastNodeExecuted }}\n⏰ {{ $now }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        4280,
+        200
+      ],
+      "id": "9ed0b9fe-3521-40bf-97cc-2d35efaa8f3e",
+      "name": "Slack",
+      "webhookId": "c8f08656-28d0-4e86-bc6c-562c5e0b5be5",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "7OlzJ8tALTCjCBjo",
+          "name": "slacke-auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_orders_items",
+          "mode": "list",
+          "cachedResultName": "amazon_orders_items"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "quantity_ordered": "={{ $json.QuantityOrdered }}",
+            "item_price": "={{ $json.ItemPrice }}",
+            "amazonorder_id": "={{ $json.AmazonOrderId }}",
+            "order_item_id": "={{ $json.OrderItemId }}",
+            "asin": "={{ $json.ASIN }}",
+            "title": "={{ $json.Title }}",
+            "seller_sku": "={{ $json.SellerSKU }}",
+            "currency_code": "={{ $json.CurrencyCode || \"USD\" }}",
+            "order_status": "={{ $json.OrderStatus }}",
+            "buyerinfo": "={{ $json.BuyerInfo }}",
+            "fulfillment_channel": "={{ $json.FulfillmentChannel }}",
+            "marketplace_id": "={{ $json.MarketplaceId }}",
+            "shippingaddress": "={{ $json.ShippingAddress }}",
+            "seller_order_id": "={{ $json.SellerOrderId }}",
+            "shipmentservice_level_category": "={{ $json.ShipmentServiceLevelCategory }}",
+            "earliest_shipdate": "={{ $json.EarliestShipDate }}",
+            "latest_shipdate": "={{ $json.LatestShipDate }}",
+            "purchase_date": "={{ $json.PurchaseDate }}",
+            "last_update_date": "={{ $json.LastUpdateDate }}",
+            "created_date": "2025-06-17T11:32:06"
+          },
+          "matchingColumns": [
+            "amazonorder_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "amazonorder_id",
+              "displayName": "amazonorder_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order_item_id",
+              "displayName": "order_item_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "seller_sku",
+              "displayName": "seller_sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "quantity_ordered",
+              "displayName": "quantity_ordered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_price",
+              "displayName": "item_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "currency_code",
+              "displayName": "currency_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "order_status",
+              "displayName": "order_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "buyerinfo",
+              "displayName": "buyerinfo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "fulfillment_channel",
+              "displayName": "fulfillment_channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "marketplace_id",
+              "displayName": "marketplace_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "shippingaddress",
+              "displayName": "shippingaddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "seller_order_id",
+              "displayName": "seller_order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "shipmentservice_level_category",
+              "displayName": "shipmentservice_level_category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "earliest_shipdate",
+              "displayName": "earliest_shipdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "latest_shipdate",
+              "displayName": "latest_shipdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "purchase_date",
+              "displayName": "purchase_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "last_update_date",
+              "displayName": "last_update_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_date",
+              "displayName": "created_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3740,
+        620
+      ],
+      "id": "60d56c63-ad11-4395-b375-88abec19b0c7",
+      "name": "amazon_orderItems",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sellingpartnerapi-na.amazon.com/reports/2021-06-30/reports",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get LWA Access Token1').item.json.access_token }}"
+            },
+            {
+              "name": "x-amz-access-token",
+              "value": "={{ $('Store Access Token1').item.json.accessToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-amz-date",
+              "value": "{{$now.toISOString().split('.')[0]}}Z"
+            },
+            {
+              "name": "host",
+              "value": "sellingpartnerapi-na.amazon.com"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reportType\": \"GET_SALES_AND_TRAFFIC_REPORT\",\n  \"reportOptions\": {\n    \"dateGranularity\": \"DAY\",\n    \"asinGranularity\": \"CHILD_ASIN\"\n  },\n  \"dataStartTime\": \"{{ $json.dataStartTime }}\",\n  \"dataEndTime\": \"{{ $json.dataEndTime }}\",\n  \"marketplaceIds\": [\"ATVPDKIKX0DER\"]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        140
+      ],
+      "id": "dea1a8f7-128d-4d8f-a37e-8cd793a4674a",
+      "name": "Request reportID1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dateData = items[0].json.salesAndTrafficByDate;\nconst output = [];\n\nfor (const entry of dateData) {\n  const sales = entry.salesByDate;\n  const traffic = entry.trafficByDate;\n\n  output.push({\n    json: {\n      report_date: entry.date,\n      ordered_product_sales: sales.orderedProductSales.amount,\n      ordered_product_sales_b2b: sales.orderedProductSalesB2B.amount,\n      units_ordered: sales.unitsOrdered,\n      units_ordered_b2b: sales.unitsOrderedB2B,\n      total_orderItems: sales.totalOrderItems,\n      total_orderItemsb2b: sales.totalOrderItemsB2B,\n      average_sales_per_orderItem: sales.averageSalesPerOrderItem.amount,\n      average_sales_per_orderItemb2b: sales.averageSalesPerOrderItem.amount,\n      average_units_per_orderItem: sales.averageUnitsPerOrderItem,\n      average_units_per_orderItemb2b: sales.averageUnitsPerOrderItemB2B,\n      average_selling_price: sales.averageSellingPrice.amount,\n      average_selling_priceb2b: sales.averageSellingPriceB2B.amount,\n      units_refunded: sales.unitsRefunded,\n      refund_rate: sales.refundRate,\n      claims_granted: sales.claimsGranted,\n      claims_amount: sales.claimsAmount.amount,\n      shipped_product_sales: sales.shippedProductSales.amount,\n      units_shipped: sales.unitsShipped,\n      orders_shipped: sales.ordersShipped,\n      browser_page_views: traffic.browserPageViews,\n      browser_page_viewsb2b: traffic.browserPageViewsB2B,\n      mobileApp_page_views: traffic.mobileAppPageViews,\n      mobileApp_page_viewsb2b: traffic.mobileAppPageViewsB2B,\n      page_views: traffic.pageViews,\n      page_viewsb2b: traffic.pageViewsB2B,\n      browser_sessions: traffic.browserSessions,\n      browser_sessionsb2b: traffic.browserSessionsB2B,\n      mobileApp_sessions: traffic.mobileAppSessions,\n      mobileApp_sessionsb2b: traffic.mobileAppSessionsB2B,\n      sessions: traffic.sessions,\n      sessions_b2b: traffic.sessionsB2B,\n      buy_box_percentage: traffic.buyBoxPercentage,\n      buy_box_percentage_b2b: traffic.buyBoxPercentageB2B,\n      orderItem_session_percentage: traffic.orderItemSessionPercentage,\n      orderItem_session_percentage_b2b: traffic.orderItemSessionPercentageB2B,\n      unit_session_percentage: traffic.unitSessionPercentage,\n      unit_session_percentage_b2b: traffic.unitSessionPercentageB2B,\n      average_offer_count: traffic.averageOfferCount,\n      average_parentItems: traffic.averageParentItems,\n      feedback_received: traffic.feedbackReceived,\n      negative_feedback_received: traffic.negativeFeedbackReceived,\n      received_negative_feedback_rate: traffic.receivedNegativeFeedbackRate,\n      report_join_id: $('Calculate Report Window1').first().json.xAmzDate\n    }\n  });\n}\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3380,
+        60
+      ],
+      "id": "f8b85290-30b6-4b79-9d9b-cef86decbfbe",
+      "name": "salesAndTrafficByDate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const asinData = items[0].json.salesAndTrafficByAsin;\nconst output = [];\n\nfor (const entry of asinData) {\n  const sales = entry.salesByAsin;\n  const traffic = entry.trafficByAsin;\n\n  output.push({\n    json: {\n      parent_asin: entry.parentAsin,\n      units_ordered: sales.unitsOrdered,\n      units_ordered_b2b: sales.unitsOrderedB2B,\n      ordered_product_sales: sales.orderedProductSales.amount,\n      ordered_product_sales_b2b: sales.orderedProductSalesB2B.amount,\n      total_order_items: sales.totalOrderItems,\n      total_order_items_b2b: sales.totalOrderItemsB2B,\n      browser_sessions: traffic.browserSessions,\n      browser_sessions_b2b: traffic.browserSessionsB2B,\n      mobileApp_sessions:traffic.mobileAppSessions,\n      mobileApp_sessions_b2b: traffic.mobileAppSessionsB2B,\n      sessions: traffic.sessions,\n      sessions_b2b: traffic.sessionsB2B,\n      browser_session_percentage: traffic.browserSessionPercentage,\n      browser_session_percentage_b2b: traffic.browserSessionPercentageB2B,\n      mobileApp_session_percentage: traffic.mobileAppSessionPercentage,\n      mobileApp_session_percentage_b2b: traffic.mobileAppSessionPercentageB2B,\n      session_percentage: traffic.sessionPercentage,\n      session_percentage_b2b: traffic.sessionPercentageB2B,\n      browser_page_views: traffic.browserPageViews,\n      browser_page_views_b2b: traffic.browserPageViewsB2B,\n      mobileApp_page_views: traffic.mobileAppPageViews,\n      moileApp_page_views_b2b: traffic.mobileAppPageViewsB2B,\n      page_views: traffic.pageViews,\n      page_views_b2b: traffic.pageViewsB2B,\n      browser_page_views_percentage: traffic.browserPageViewsPercentage,\n      browser_page_views_percentage_b2b: traffic.browserPageViewsPercentageB2B,\n      mobileApp_page_views_percentage: traffic.mobileAppPageViewsPercentage,\n      mobileApp_page_views_percentage_b2b: traffic.mobileAppPageViewsPercentageB2B,\n      page_views_percentage: traffic.pageViewsPercentage,\n      page_views_percentage_b2b: traffic.pageViewsPercentageB2B,\n      buy_box_percentage: traffic.buyBoxPercentage,\n      buy_box_percentage_b2b: traffic.buyBoxPercentageB2B,\n      unit_session_percentage: traffic.unitSessionPercentage,\n      unit_session_percentage_b2b: traffic.unitSessionPercentageB2B,\n      report_join_id: $('Calculate Report Window1').first().json.xAmzDate\n    }\n  });\n}\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3380,
+        260
+      ],
+      "id": "598259b7-949d-4150-9afe-dc998b6357b2",
+      "name": "salesAndTrafficByAsin"
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "import gzip\nimport json\nimport base64\nfrom io import BytesIO\n\n# Step 1: Get binary data from previous node\nbinary_data = items[0]['binary']['data']['data']\n\n# Step 2: Decode and decompress .gz\ndecoded_bytes = base64.b64decode(binary_data)\nwith gzip.open(BytesIO(decoded_bytes), 'rt', encoding='utf-8') as f:\n    json_data = json.load(f)\n\n# Step 3: Return as JSON\nreturn [{ \"json\": json_data }]\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3060,
+        160
+      ],
+      "id": "f6e16774-18ba-4b15-bc77-7f2868a94e0c",
+      "name": "get Json data"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_ppc_report_sales_by_date",
+          "mode": "list",
+          "cachedResultName": "amazon_ppc_report_sales_by_date"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "report_date": "={{ $json.report_date }}",
+            "ordered_product_sales": "={{ $json.ordered_product_sales }}",
+            "ordered_product_sales_b2b": "={{ $json.ordered_product_sales_b2b }}",
+            "units_ordered": "={{ $json.units_ordered }}",
+            "units_ordered_b2b": "={{ $json.units_ordered_b2b }}",
+            "total_order_items": "={{ $json.total_orderItems }}",
+            "total_order_items_b2b": "={{ $json.total_orderItemsb2b }}",
+            "average_sales_per_orderitem_amount": "={{ $json.average_sales_per_orderItem }}",
+            "average_sales_per_orderitem_b2b_amount": "={{ $json.average_sales_per_orderItemb2b }}",
+            "average_units_per_orderitem": "={{ $json.average_units_per_orderItem }}",
+            "average_units_per_orderitem_b2b": "={{ $json.average_units_per_orderItemb2b }}",
+            "average_selling_price_amount": "={{ $json.average_selling_price }}",
+            "units_refunded": "={{ $json.units_refunded }}",
+            "average_selling_price_b2b_amount": "={{ $json.average_selling_priceb2b }}",
+            "refund_rate": "={{ $json.refund_rate }}",
+            "claims_granted": "={{ $json.claims_granted }}",
+            "claims_amount": "={{ $json.claims_amount }}",
+            "shipped_product_sales_amount": "={{ $json.shipped_product_sales }}",
+            "units_shipped": "={{ $json.units_shipped }}",
+            "orders_shipped": "={{ $json.orders_shipped }}",
+            "browser_page_views": "={{ $json.browser_page_views }}",
+            "browser_page_views_b2b": "={{ $json.browser_page_viewsb2b }}",
+            "mobileapp_page_views": "={{ $json.mobileApp_page_views }}",
+            "mobileapp_page_views_b2b": "={{ $json.mobileApp_page_viewsb2b }}",
+            "page_views": "={{ $json.page_views }}",
+            "page_views_b2b": "={{ $json.page_viewsb2b }}",
+            "browser_sessions": "={{ $json.browser_sessions }}",
+            "browser_sessions_b2b": "={{ $json.browser_sessionsb2b }}",
+            "mobileapp_sessions": "={{ $json.mobileApp_sessions }}",
+            "mobileapp_sessions_b2b": "={{ $json.mobileApp_sessionsb2b }}",
+            "sessions": "={{ $json.sessions }}",
+            "sessions_b2b": "={{ $json.sessions_b2b }}",
+            "buy_box_percentage": "={{ $json.buy_box_percentage }}",
+            "buy_box_percentage_b2b": "={{ $json.buy_box_percentage_b2b }}",
+            "orderitem_session_percentage": "={{ $json.orderItem_session_percentage }}",
+            "orderitem_session_percentage_b2b": "={{ $json.orderItem_session_percentage_b2b }}",
+            "unit_session_percentage": "={{ $json.unit_session_percentage }}",
+            "unit_session_percentage_b2b": "={{ $json.unit_session_percentage_b2b }}",
+            "average_offer_count": "={{ $json.average_offer_count }}",
+            "average_parentitems": "={{ $json.average_parentItems }}",
+            "feedback_received": "={{ $json.feedback_received }}",
+            "negative_feedback_received": "={{ $json.negative_feedback_received }}",
+            "received_negative_feedback_rate": "={{ $json.received_negative_feedback_rate }}",
+            "report_join_id": "={{ $json.report_join_id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "report_date",
+              "displayName": "report_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ordered_product_sales",
+              "displayName": "ordered_product_sales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ordered_product_sales_b2b",
+              "displayName": "ordered_product_sales_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "units_ordered",
+              "displayName": "units_ordered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "units_ordered_b2b",
+              "displayName": "units_ordered_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_order_items",
+              "displayName": "total_order_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_order_items_b2b",
+              "displayName": "total_order_items_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_sales_per_orderitem_amount",
+              "displayName": "average_sales_per_orderitem_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_sales_per_orderitem_b2b_amount",
+              "displayName": "average_sales_per_orderitem_b2b_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_units_per_orderitem",
+              "displayName": "average_units_per_orderitem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_units_per_orderitem_b2b",
+              "displayName": "average_units_per_orderitem_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_selling_price_amount",
+              "displayName": "average_selling_price_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_selling_price_b2b_amount",
+              "displayName": "average_selling_price_b2b_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "units_refunded",
+              "displayName": "units_refunded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "refund_rate",
+              "displayName": "refund_rate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "claims_granted",
+              "displayName": "claims_granted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "claims_amount",
+              "displayName": "claims_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "shipped_product_sales_amount",
+              "displayName": "shipped_product_sales_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "units_shipped",
+              "displayName": "units_shipped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orders_shipped",
+              "displayName": "orders_shipped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_page_views",
+              "displayName": "browser_page_views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_page_views_b2b",
+              "displayName": "browser_page_views_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_page_views",
+              "displayName": "mobileapp_page_views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_page_views_b2b",
+              "displayName": "mobileapp_page_views_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page_views",
+              "displayName": "page_views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page_views_b2b",
+              "displayName": "page_views_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_sessions",
+              "displayName": "browser_sessions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_sessions_b2b",
+              "displayName": "browser_sessions_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_sessions",
+              "displayName": "mobileapp_sessions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_sessions_b2b",
+              "displayName": "mobileapp_sessions_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessions",
+              "displayName": "sessions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessions_b2b",
+              "displayName": "sessions_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buy_box_percentage",
+              "displayName": "buy_box_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buy_box_percentage_b2b",
+              "displayName": "buy_box_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orderitem_session_percentage",
+              "displayName": "orderitem_session_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orderitem_session_percentage_b2b",
+              "displayName": "orderitem_session_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unit_session_percentage",
+              "displayName": "unit_session_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unit_session_percentage_b2b",
+              "displayName": "unit_session_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_offer_count",
+              "displayName": "average_offer_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_parentitems",
+              "displayName": "average_parentitems",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "feedback_received",
+              "displayName": "feedback_received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "negative_feedback_received",
+              "displayName": "negative_feedback_received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_negative_feedback_rate",
+              "displayName": "received_negative_feedback_rate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "report_join_id",
+              "displayName": "report_join_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3680,
+        60
+      ],
+      "id": "b99d71de-41f5-4ffc-a72d-fb1aad742351",
+      "name": "amazon_ppc_reports_sales and Traffic By Date",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_ppc_report_sales_by_asin",
+          "mode": "list",
+          "cachedResultName": "amazon_ppc_report_sales_by_asin"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "parent_asin": "={{ $json.parent_asin }}",
+            "units_ordered": "={{ $json.units_ordered }}",
+            "units_ordered_b2b": "={{ $json.units_ordered_b2b }}",
+            "ordered_product_sales": "={{ $json.ordered_product_sales }}",
+            "ordered_product_sales_b2b": "={{ $json.ordered_product_sales_b2b }}",
+            "total_order_items": "={{ $json.total_order_items }}",
+            "total_order_items_b2b": "={{ $json.total_order_items_b2b }}",
+            "browser_sessions": "={{ $json.browser_sessions }}",
+            "browser_sessions_b2b": "={{ $json.browser_sessions_b2b }}",
+            "mobileapp_sessions": "={{ $json.mobileApp_sessions }}",
+            "mobileapp_sessions_b2b": "={{ $json.mobileApp_sessions_b2b }}",
+            "sessions": "={{ $json.sessions }}",
+            "sessions_b2b": "={{ $json.sessions_b2b }}",
+            "browser_session_percentage": "={{ $json.browser_session_percentage }}",
+            "browser_session_percentage_b2b": "={{ $json.browser_session_percentage_b2b }}",
+            "mobileapp_session_percentage": "={{ $json.mobileApp_session_percentage }}",
+            "mobileapp_session_percentage_b2b": "={{ $json.mobileApp_session_percentage_b2b }}",
+            "session_percentage": "={{ $json.session_percentage }}",
+            "session_percentage_b2b": "={{ $json.session_percentage_b2b }}",
+            "browser_page_views": "={{ $json.browser_page_views }}",
+            "browser_page_views_b2b": "={{ $json.browser_page_views_b2b }}",
+            "mobileapp_page_views": "={{ $json.mobileApp_page_views }}",
+            "mobileapp_page_views_b2b": "={{ $json.moileApp_page_views_b2b }}",
+            "page_views": "={{ $json.page_views }}",
+            "page_views_b2b": "={{ $json.page_views_b2b }}",
+            "browser_page_views_percentage": "={{ $json.browser_page_views_percentage }}",
+            "browser_page_views_percentage_b2b": "={{ $json.browser_page_views_percentage_b2b }}",
+            "mobileapp_page_views_percentage": "={{ $json.mobileApp_page_views_percentage }}",
+            "mobileapp_page_views_percentage_b2b": "={{ $json.mobileApp_page_views_percentage_b2b }}",
+            "page_views_percentage": "={{ $json.page_views_percentage }}",
+            "page_views_percentage_b2b": "={{ $json.page_views_percentage_b2b }}",
+            "buy_box_percentage": "={{ $json.buy_box_percentage }}",
+            "buy_box_percentage_b2b": "={{ $json.buy_box_percentage_b2b }}",
+            "unit_session_percentage": "={{ $json.unit_session_percentage }}",
+            "unit_session_percentage_b2b": "={{ $json.unit_session_percentage_b2b }}",
+            "report_join_id": "{{ $json.report_join_id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "parent_asin",
+              "displayName": "parent_asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "units_ordered",
+              "displayName": "units_ordered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "units_ordered_b2b",
+              "displayName": "units_ordered_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ordered_product_sales",
+              "displayName": "ordered_product_sales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ordered_product_sales_b2b",
+              "displayName": "ordered_product_sales_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_order_items",
+              "displayName": "total_order_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_order_items_b2b",
+              "displayName": "total_order_items_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_sessions",
+              "displayName": "browser_sessions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_sessions_b2b",
+              "displayName": "browser_sessions_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_sessions",
+              "displayName": "mobileapp_sessions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_sessions_b2b",
+              "displayName": "mobileapp_sessions_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessions",
+              "displayName": "sessions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessions_b2b",
+              "displayName": "sessions_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_session_percentage",
+              "displayName": "browser_session_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_session_percentage_b2b",
+              "displayName": "browser_session_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_session_percentage",
+              "displayName": "mobileapp_session_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_session_percentage_b2b",
+              "displayName": "mobileapp_session_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "session_percentage",
+              "displayName": "session_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "session_percentage_b2b",
+              "displayName": "session_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_page_views",
+              "displayName": "browser_page_views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_page_views_b2b",
+              "displayName": "browser_page_views_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_page_views",
+              "displayName": "mobileapp_page_views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_page_views_b2b",
+              "displayName": "mobileapp_page_views_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page_views",
+              "displayName": "page_views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page_views_b2b",
+              "displayName": "page_views_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_page_views_percentage",
+              "displayName": "browser_page_views_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "browser_page_views_percentage_b2b",
+              "displayName": "browser_page_views_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_page_views_percentage",
+              "displayName": "mobileapp_page_views_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mobileapp_page_views_percentage_b2b",
+              "displayName": "mobileapp_page_views_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page_views_percentage",
+              "displayName": "page_views_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page_views_percentage_b2b",
+              "displayName": "page_views_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buy_box_percentage",
+              "displayName": "buy_box_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buy_box_percentage_b2b",
+              "displayName": "buy_box_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unit_session_percentage",
+              "displayName": "unit_session_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unit_session_percentage_b2b",
+              "displayName": "unit_session_percentage_b2b",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "report_join_id",
+              "displayName": "report_join_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3680,
+        260
+      ],
+      "id": "b56ad20a-c3bb-418c-ba43-6b0f4358cb36",
+      "name": "ppc_reports_salesAndTrafficByAsin",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "amazon_orders",
+          "mode": "list",
+          "cachedResultName": "amazon_orders"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "buyerInfo": "={{ $('All Orders1').item.json.BuyerInfo.BuyerEmail || \"default\" }}",
+            "amazonOrderId": "={{ $('All Orders1').item.json.AmazonOrderId }}",
+            "earliestShipDate": "={{ $('All Orders1').item.json.EarliestShipDate }}",
+            "SalesChannel": "={{ $('All Orders1').item.json.SalesChannel }}",
+            "OrderStatus": "={{ $('All Orders1').item.json.OrderStatus }}",
+            "NumberOfItemsShipped": "={{ $('All Orders1').item.json.NumberOfItemsShipped }}",
+            "OrderType": "={{ $('All Orders1').item.json.OrderType }}",
+            "FulfillmentChannel": "={{ $('All Orders1').item.json.FulfillmentChannel }}",
+            "NumberOfItemsUnshipped": "={{ $('All Orders1').item.json.NumberOfItemsUnshipped }}",
+            "LatestShipDate": "={{ $('All Orders1').item.json.LatestShipDate }}",
+            "ShipServiceLevel": "={{ $('All Orders1').item.json.ShipServiceLevel }}",
+            "MarketplaceId": "={{ $('All Orders1').item.json.MarketplaceId }}",
+            "PurchaseDate": "={{ $('All Orders1').item.json.PurchaseDate }}",
+            "ShippingAddress_StateorRegion": "={{ $('All Orders1').item.json.ShippingAddress.StateOrRegion }}",
+            "ShippingAddress_PostalCode": "={{ $('All Orders1').item.json.ShippingAddress.PostalCode }}",
+            "ShippingAddress_City": "={{ $('All Orders1').item.json.ShippingAddress.City }}",
+            "ShippingAddress_CountryCode": "={{ $('All Orders1').item.json.ShippingAddress.CountryCode }}",
+            "SellerOrderId": "={{ $('All Orders1').item.json.SellerOrderId }}",
+            "PaymentMethod": "={{ $('All Orders1').item.json.PaymentMethod }}",
+            "OrderTotal_currencyCode": "={{ $('All Orders1').item.json.OrderTotal.CurrencyCode }}",
+            "OrderTotal_Amount": "={{ $('All Orders1').item.json.OrderTotal.Amount }}",
+            "LastUpdateDate": "={{ $('All Orders1').item.json.LastUpdateDate }}",
+            "ShipmentServiceLevelCategory": "={{ $('All Orders1').item.json.ShipmentServiceLevelCategory }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "buyerInfo",
+              "displayName": "buyerInfo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amazonOrderId",
+              "displayName": "amazonOrderId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "earliestShipDate",
+              "displayName": "earliestShipDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SalesChannel",
+              "displayName": "SalesChannel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OrderStatus",
+              "displayName": "OrderStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NumberOfItemsShipped",
+              "displayName": "NumberOfItemsShipped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OrderType",
+              "displayName": "OrderType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FulfillmentChannel",
+              "displayName": "FulfillmentChannel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "NumberOfItemsUnshipped",
+              "displayName": "NumberOfItemsUnshipped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LatestShipDate",
+              "displayName": "LatestShipDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ShipServiceLevel",
+              "displayName": "ShipServiceLevel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "MarketplaceId",
+              "displayName": "MarketplaceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PurchaseDate",
+              "displayName": "PurchaseDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ShippingAddress_StateorRegion",
+              "displayName": "ShippingAddress_StateorRegion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ShippingAddress_PostalCode",
+              "displayName": "ShippingAddress_PostalCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ShippingAddress_City",
+              "displayName": "ShippingAddress_City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ShippingAddress_CountryCode",
+              "displayName": "ShippingAddress_CountryCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SellerOrderId",
+              "displayName": "SellerOrderId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PaymentMethod",
+              "displayName": "PaymentMethod",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OrderTotal_currencyCode",
+              "displayName": "OrderTotal_currencyCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OrderTotal_Amount",
+              "displayName": "OrderTotal_Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LastUpdateDate",
+              "displayName": "LastUpdateDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ShipmentServiceLevelCategory",
+              "displayName": "ShipmentServiceLevelCategory",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3200,
+        620
+      ],
+      "id": "12ac8138-4c34-4e61-8c43-22726d74e45b",
+      "name": "amazon_orders",
+      "credentials": {
+        "postgres": {
+          "id": "NLbI9XqSqd6omXMk",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Error Handler \n",
+        "height": 500,
+        "width": 480
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4000,
+        0
+      ],
+      "id": "ec7fe021-173a-4b4f-afac-05927c7a7833",
+      "name": "Sticky Note8"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "every day 1th run": {
+      "main": [
+        [
+          {
+            "node": "Get LWA Access Token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get LWA Access Token1": {
+      "main": [
+        [
+          {
+            "node": "Store Access Token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Access Token1": {
+      "main": [
+        [
+          {
+            "node": "Calculate Report Window1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Report Window1": {
+      "main": [
+        [
+          {
+            "node": "No token_render1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Request reportID1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check next token1": {
+      "main": [
+        [
+          {
+            "node": "Request Orders (NextToken)1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No token_render1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Orders (NextToken)1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All Orders1": {
+      "main": [
+        [
+          {
+            "node": "Filter Orders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Orders1": {
+      "main": [
+        [
+          {
+            "node": "Check next token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Orders1": {
+      "main": [
+        [
+          {
+            "node": "amazon_orderItems",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No token_render1": {
+      "main": [
+        [
+          {
+            "node": "Request orders1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get LWA Access Token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request orders1": {
+      "main": [
+        [
+          {
+            "node": "All Orders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Request reportDocumentId",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No token_render1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Request reportDocumentId",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request get DocumentURL": {
+      "main": [
+        [
+          {
+            "node": "Request reportID3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request reportDocumentId": {
+      "main": [
+        [
+          {
+            "node": "processingStatus=done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "processingStatus=done": {
+      "main": [
+        [
+          {
+            "node": "Request get DocumentURL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request reportID3": {
+      "main": [
+        [
+          {
+            "node": "get Json data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Products_catelogItem1": {
+      "main": [
+        [
+          {
+            "node": "catelog_item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Products_catelogItem2": {
+      "main": [
+        [
+          {
+            "node": "catelog_item1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales get orders_metrics": {
+      "main": [
+        [
+          {
+            "node": "order_metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "catelog_item1": {
+      "main": [
+        [
+          {
+            "node": "catalog_item2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "catelog_item": {
+      "main": [
+        [
+          {
+            "node": "catalog_items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "order_metrics": {
+      "main": [
+        [
+          {
+            "node": "orders_metrics1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "catalog_item2": {
+      "main": [
+        [
+          {
+            "node": "catalog_items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "catalog_items1": {
+      "main": [
+        [
+          {
+            "node": "amazon_products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "amazon-product",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replace Me1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me1": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Products_catelogItem1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Orders1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Products_catelogItem2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sales get orders_metrics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "amazon_orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "amazon_products": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "catalog_items": {
+      "main": [
+        []
+      ]
+    },
+    "orders_metrics1": {
+      "main": [
+        []
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "amazon_orderItems": {
+      "main": [
+        []
+      ]
+    },
+    "Request reportID1": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get Json data": {
+      "main": [
+        [
+          {
+            "node": "salesAndTrafficByDate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "salesAndTrafficByAsin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "salesAndTrafficByDate": {
+      "main": [
+        [
+          {
+            "node": "amazon_ppc_reports_sales and Traffic By Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "salesAndTrafficByAsin": {
+      "main": [
+        [
+          {
+            "node": "ppc_reports_salesAndTrafficByAsin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ppc_reports_salesAndTrafficByAsin": {
+      "main": [
+        []
+      ]
+    },
+    "amazon_ppc_reports_sales and Traffic By Date": {
+      "main": [
+        []
+      ]
+    },
+    "amazon_orders": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "7RmcXowpk7YfIH7I"
+  },
+  "versionId": "fb4c6c8b-9446-46b9-8305-e4bcf65ff0ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "23c4220a8a16f4c4c39844646b2207fce96613870fac4ee04df27664d46c68a7"
+  },
+  "id": "OOnNPVlVnLJOjITN",
+  "tags": []
+}
